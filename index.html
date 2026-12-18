@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroSketch — распознавание фигур нейросетью</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --good: #10b981;
+      --bad: #f43f5e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand h1 {
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--accent);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-play {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .shapes-hint {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .shape-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .shape-chip svg {
+      width: 22px;
+      height: 22px;
+      color: var(--text);
+    }
+
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    #drawCanvas {
+      width: 100%;
+      max-width: 296px;
+      aspect-ratio: 1 / 1;
+      background: #020617;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--muted);
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-label {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .result-conf {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .prob-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prob-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+
+    .prob-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .prob-fill {
+      height: 100%;
+      width: 0%;
+      background: #475569;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.2s;
+    }
+
+    .prob-fill.top {
+      background: linear-gradient(90deg, var(--accent), var(--good));
+    }
+
+    .retrain-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .retrain-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .retrain-head span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .retrain-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .retrain-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .retrain-btn:hover {
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .retrain-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .retrain-status {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: var(--good);
+      min-height: 18px;
+    }
+
+    .lab-top {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #inputPreview {
+      width: 180px;
+      height: 180px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #020617;
+      image-rendering: pixelated;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .metric .value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 110px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    #lossCanvas {
+      width: 100%;
+      height: auto;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .weight-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .weight-item canvas {
+      width: 120px;
+      height: 120px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .theory-grid .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .formula {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      overflow-x: auto;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .grid-play,
+      .lab-top,
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid,
+      .weights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Neuro<span>Sketch</span></h1>
+        <p>Интерактивная нейросеть для распознавания фигур прямо в браузере (информатика, 9 класс)</p>
+      </div>
+      <nav class="tabs" aria-label="Разделы">
+        <button type="button" class="tab-btn active" data-tab="play">Распознавание</button>
+        <button type="button" class="tab-btn" data-tab="lab">Внутри сети</button>
+        <button type="button" class="tab-btn" data-tab="theory">Как устроено</button>
+      </nav>
+    </header>
+
+    <section id="tab-play" class="panel active">
+      <div class="grid-play">
+        <div class="card">
+          <h2>Нарисуй одну из фигур</h2>
+          <div class="shapes-hint">
+            <div class="shape-chip">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+              <span>Круг</span>
+            </div>
+            <div class="shape-chip">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+              <span>Квадрат</span>
+            </div>
+            <div class="shape-chip">
+              <svg viewBox="0 0 24 24"><polygon points="12,4 21,20 3,20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+              <span>Треуг.</span>
+            </div>
+            <div class="shape-chip">
+              <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <span>Крестик</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="drawCanvas" width="280" height="280"></canvas>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="predictBtn">Распознать</button>
+            <button type="button" class="btn btn-ghost" id="clearBtn">Очистить</button>
+          </div>
+          <p class="hint" id="drawHint">Отпусти кисть — модель оценит рисунок автоматически.</p>
+        </div>
+
+        <div class="card">
+          <h2>Ответ нейросети</h2>
+          <div class="result-head">
+            <div class="result-label" id="topLabel">—</div>
+            <div class="result-conf" id="topConf">0%</div>
+          </div>
+
+          <div class="prob-list" id="probsList"></div>
+
+          <div class="retrain-box">
+            <div class="retrain-head">
+              <span>Сеть ошиблась? Укажи правильный ответ:</span>
+              <span class="badge" id="userCountBadge">Твоих примеров: 0</span>
+            </div>
+            <div class="retrain-buttons" id="retrainButtons"></div>
+            <p class="retrain-status" id="retrainStatus"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lab" class="panel">
+      <div class="lab-top">
+        <div class="card preview-box">
+          <h2>Вход сети (12×12)</h2>
+          <canvas id="inputPreview" width="180" height="180"></canvas>
+          <p class="hint" style="margin-top:0;text-align:center;">
+            Рисунок обрезается по контуру, центрируется и сжимается в вектор из 144 чисел от 0 до 1.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Обучение модели</h2>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="label">Обучающая точность</div>
+              <div class="value" id="metricTrain">0%</div>
+            </div>
+            <div class="metric">
+              <div class="label">Тестовая точность</div>
+              <div class="value" id="metricTest">0%</div>
+            </div>
+            <div class="metric">
+              <div class="label">Ошибка (Loss)</div>
+              <div class="value" id="metricLoss">0.00</div>
+            </div>
+            <div class="metric">
+              <div class="label">Примеров (train)</div>
+              <div class="value" id="metricSamples">0</div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="lrInput">Шаг обучения (lr)</label>
+              <input id="lrInput" type="number" step="0.05" min="0.05" max="2" value="0.55">
+            </div>
+            <div class="field">
+              <label for="epochsInput">Эпохи</label>
+              <input id="epochsInput" type="number" step="10" min="10" max="500" value="140">
+            </div>
+            <button type="button" class="btn btn-primary" id="retrainAllBtn" style="flex:0 0 auto;">Переобучить</button>
+            <button type="button" class="btn btn-ghost" id="resetUserBtn" style="flex:0 0 auto;">Сбросить мои примеры</button>
+          </div>
+
+          <canvas id="lossCanvas" width="560" height="150"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Карты весов по классам («что ищет сеть»)</h2>
+        <div class="weights-grid" id="weightsGrid"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--good);"></i>Положительный вес (наличие штриха повышает шанс класса)</span>
+          <span><i class="dot" style="background:var(--bad);"></i>Отрицательный вес (штрих в этом месте снижает шанс класса)</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-theory" class="panel">
+      <div class="theory-grid">
+        <div class="card">
+          <h2>1. Векторизация изображения</h2>
+          <p>
+            Компьютер не видит фигуру целиком. Алгоритм находит границы нарисованных пикселей,
+            выравнивает область в квадрат с отступом 18% и усредняет прозрачность в сетку 12×12.
+            Так любой рисунок — большой, маленький или сдвинутый в угол — превращается в одинаковый вектор x длины 144.
+          </p>
+          <div class="formula">x = [x₀, x₁, ..., x₁₄₃],   0 ≤ xᵢ ≤ 1</div>
+        </div>
+
+        <div class="card">
+          <h2>2. Взвешенная сумма и Softmax</h2>
+          <p>
+            Для каждого из 4 классов у сети есть 144 веса и одно смещение b.
+            Сначала вычисляются «сырые оценки» z, затем функция Softmax переводит их в вероятности, сумма которых всегда равна 100%.
+          </p>
+          <div class="formula">zₖ = Σ (wₖᵢ · xᵢ) + bₖ   |   pₖ = e^(zₖ) / Σ e^(zⱼ)</div>
+        </div>
+
+        <div class="card">
+          <h2>3. Градиентный спуск и L2-регуляризация</h2>
+          <p>
+            Начальные веса равны нулю. На каждой эпохе сеть считает кросс-энтропию (насколько она ошиблась)
+            и сдвигает веса против градиента. Добавление L2-штрафа не даёт отдельным пикселям перетягивать всё решение на себя.
+          </p>
+          <div class="formula">L = −(1/N) Σ ln(p_true)   |   w ← w − lr · (∂L/∂w + λ·w)</div>
+        </div>
+
+        <div class="card">
+          <h2>4. Train / Test и живое дообучение</h2>
+          <p>
+            На старте создаётся синтетический набор: 140 обучающих и 40 независимых тестовых фигур с разным масштабом, наклоном и толщиной линий.
+            Отдельная тестовая выборка проверяет, что модель обобщает форму, а не просто запоминает примеры.
+            При нажатии на кнопку исправления твой рисунок добавляется в train с повышенным весом, и градиентный спуск запускается заново.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Все вычисления выполняются локально в браузере на чистом JavaScript — внешние серверы и API-ключи не используются.
+    </footer>
+  </div>
+
+  <script>
+    const GRID = 12;
+    const DIM = GRID * GRID;
+    const CLASSES = [
+      { id: 0, name: 'Круг' },
+      { id: 1, name: 'Квадрат' },
+      { id: 2, name: 'Треугольник' },
+      { id: 3, name: 'Крестик' }
+    ];
+
+    const drawCanvas = document.getElementById('drawCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const inputPreview = document.getElementById('inputPreview');
+    const previewCtx = inputPreview.getContext('2d');
+    const lossCanvas = document.getElementById('lossCanvas');
+    const lossCtx = lossCanvas.getContext('2d');
+
+    const offscreen = document.createElement('canvas');
+    offscreen.width = 200;
+    offscreen.height = 200;
+    const offCtx = offscreen.getContext('2d');
+
+    let isDrawing = false;
+    let hasInk = false;
+    let lastVector = null;
+    let baseTrain = [];
+    let userTrain = [];
+    let testSet = [];
+    let weights = [];
+    let bias = [];
+    let lossHistory = [];
+    let stats = { trainAcc: 0, testAcc: 0, loss: 0 };
+
+    const probFills = [];
+    const probVals = [];
+    const weightCanvases = [];
+    const retrainButtons = [];
+
+    function initDom() {
+      const probsList = document.getElementById('probsList');
+      const retrainWrap = document.getElementById('retrainButtons');
+      const weightsGrid = document.getElementById('weightsGrid');
+
+      CLASSES.forEach((cls) => {
+        const row = document.createElement('div');
+        row.className = 'prob-row';
+        row.innerHTML = `<div class="prob-meta"><span>${cls.name}</span><span>0%</span></div><div class="prob-track"><div class="prob-fill"></div></div>`;
+        probsList.appendChild(row);
+        probVals.push(row.querySelector('.prob-meta span:last-child'));
+        probFills.push(row.querySelector('.prob-fill'));
+
+        const rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'retrain-btn';
+        rBtn.textContent = `Это ${cls.name.toLowerCase()}`;
+        rBtn.disabled = true;
+        rBtn.addEventListener('click', () => addUserExample(cls.id));
+        retrainWrap.appendChild(rBtn);
+        retrainButtons.push(rBtn);
+
+        const wItem = document.createElement('div');
+        wItem.className = 'weight-item';
+        const wCanvas = document.createElement('canvas');
+        wCanvas.width = 120;
+        wCanvas.height = 120;
+        const wTitle = document.createElement('strong');
+        wTitle.textContent = cls.name;
+        wItem.appendChild(wCanvas);
+        wItem.appendChild(wTitle);
+        weightsGrid.appendChild(wItem);
+        weightCanvases.push(wCanvas);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+          if (btn.dataset.tab === 'lab') {
+            renderPreview(lastVector);
+            renderWeights();
+            renderLossChart();
+          }
+        });
+      });
+
+      drawCtx.strokeStyle = '#f8fafc';
+      drawCtx.lineWidth = 18;
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+    }
+
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a += 0x6D2B79F5;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function rand(rng, min, max) {
+      return min + rng() * (max - min);
+    }
+
+    function rotatePoint(x, y, cx, cy, angle) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const dx = x - cx;
+      const dy = y - cy;
+      return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos];
+    }
+
+    function drawSyntheticSample(classId, rng) {
+      offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
+      offCtx.strokeStyle = '#ffffff';
+      offCtx.lineWidth = rand(rng, 14, 24);
+      offCtx.lineCap = 'round';
+      offCtx.lineJoin = 'round';
+
+      const cx = 100 + rand(rng, -8, 8);
+      const cy = 100 + rand(rng, -8, 8);
+
+      offCtx.beginPath();
+      if (classId === 0) {
+        const rx = rand(rng, 52, 72);
+        const ry = rx * rand(rng, 0.85, 1.15);
+        const start = rand(rng, 0, Math.PI * 2);
+        const span = rand(rng, 5.65, 6.45);
+        const steps = 24;
+        for (let i = 0; i <= steps; i++) {
+          const a = start + (span * i) / steps;
+          const x = cx + Math.cos(a) * rx + rand(rng, -2.5, 2.5);
+          const y = cy + Math.sin(a) * ry + rand(rng, -2.5, 2.5);
+          if (i === 0) offCtx.moveTo(x, y);
+          else offCtx.lineTo(x, y);
+        }
+      } else if (classId === 1) {
+        const w = rand(rng, 98, 134);
+        const h = w * rand(rng, 0.84, 1.16);
+        const angle = rand(rng, -0.14, 0.14);
+        const raw = [
+          [cx - w / 2, cy - h / 2],
+          [cx + w / 2, cy - h / 2],
+          [cx + w / 2, cy + h / 2],
+          [cx - w / 2, cy + h / 2]
+        ].map(([x, y]) => rotatePoint(x + rand(rng, -4, 4), y + rand(rng, -4, 4), cx, cy, angle));
+        offCtx.moveTo(raw[0][0], raw[0][1]);
+        for (let i = 1; i < 4; i++) offCtx.lineTo(raw[i][0], raw[i][1]);
+        offCtx.closePath();
+      } else if (classId === 2) {
+        const angle = rand(rng, -0.12, 0.12);
+        const top = [cx + rand(rng, -12, 12), cy - rand(rng, 52, 70)];
+        const left = [cx - rand(rng, 52, 70), cy + rand(rng, 46, 66)];
+        const right = [cx + rand(rng, 52, 70), cy + rand(rng, 46, 66)];
+        const pts = [top, right, left].map(([x, y]) => rotatePoint(x, y, cx, cy, angle));
+        offCtx.moveTo(pts[0][0], pts[0][1]);
+        offCtx.lineTo(pts[1][0], pts[1][1]);
+        offCtx.lineTo(pts[2][0], pts[2][1]);
+        offCtx.closePath();
+      } else {
+        const r = rand(rng, 50, 70);
+        const angle = rand(rng, -0.18, 0.18);
+        const p1 = rotatePoint(cx - r + rand(rng, -5, 5), cy - r + rand(rng, -5, 5), cx, cy, angle);
+        const p2 = rotatePoint(cx + r + rand(rng, -5, 5), cy + r + rand(rng, -5, 5), cx, cy, angle);
+        const p3 = rotatePoint(cx + r + rand(rng, -5, 5), cy - r + rand(rng, -5, 5), cx, cy, angle);
+        const p4 = rotatePoint(cx - r + rand(rng, -5, 5), cy + r + rand(rng, -5, 5), cx, cy, angle);
+        offCtx.moveTo(p1[0], p1[1]);
+        offCtx.lineTo(p2[0], p2[1]);
+        offCtx.moveTo(p3[0], p3[1]);
+        offCtx.lineTo(p4[0], p4[1]);
+      }
+      offCtx.stroke();
+      return extractVector(offscreen);
+    }
+
+    function buildDatasets() {
+      const trainRng = createRng(42026);
+      const testRng = createRng(99137);
+      baseTrain = [];
+      testSet = [];
+
+      CLASSES.forEach((cls) => {
+        for (let i = 0; i < 35; i++) {
+          const vec = drawSyntheticSample(cls.id, trainRng);
+          if (vec) baseTrain.push({ x: vec, label: cls.id, weight: 1 });
+        }
+        for (let i = 0; i < 10; i++) {
+          const vec = drawSyntheticSample(cls.id, testRng);
+          if (vec) testSet.push({ x: vec, label: cls.id, weight: 1 });
+        }
+      });
+    }
+
+    function extractVector(source) {
+      const w = source.width;
+      const h = source.height;
+      const ctx = source.getContext('2d');
+      const img = ctx.getImageData(0, 0, w, h).data;
+
+      let minX = w;
+      let minY = h;
+      let maxX = -1;
+      let maxY = -1;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (img[(y * w + x) * 4 + 3] > 20) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX < minX) return null;
+
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
+      const side = Math.max(bw, bh) * 1.18;
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const startX = cx - side / 2;
+      const startY = cy - side / 2;
+      const cellSize = side / GRID;
+
+      const vec = new Array(DIM).fill(0);
+      let maxVal = 0;
+
+      for (let gy = 0; gy < GRID; gy++) {
+        const y0 = Math.max(0, Math.floor(startY + gy * cellSize));
+        const y1 = Math.min(h - 1, Math.floor(startY + (gy + 1) * cellSize));
+        for (let gx = 0; gx < GRID; gx++) {
+          const x0 = Math.max(0, Math.floor(startX + gx * cellSize));
+          const x1 = Math.min(w - 1, Math.floor(startX + (gx + 1) * cellSize));
+          if (x0 > x1 || y0 > y1) continue;
+
+          let sum = 0;
+          let count = 0;
+          for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+              sum += img[(y * w + x) * 4 + 3] / 255;
+              count++;
+            }
+          }
+          const val = count > 0 ? sum / count : 0;
+          vec[gy * GRID + gx] = val;
+          if (val > maxVal) maxVal = val;
+        }
+      }
+
+      if (maxVal > 0) {
+        for (let i = 0; i < DIM; i++) vec[i] /= maxVal;
+      }
+      return vec;
+    }
+
+    function softmax(logits) {
+      const m = Math.max(...logits);
+      const exps = logits.map((v) => Math.exp(v - m));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map((v) => v / sum);
+    }
+
+    function predict(vec) {
+      const logits = CLASSES.map((_, k) => {
+        let s = bias[k];
+        const wk = weights[k];
+        for (let i = 0; i < DIM; i++) s += wk[i] * vec[i];
+        return s;
+      });
+      const probs = softmax(logits);
+      let best = 0;
+      for (let k = 1; k < probs.length; k++) {
+        if (probs[k] > probs[best]) best = k;
+      }
+      return { label: best, probs };
+    }
+
+    function evaluate(dataset) {
+      if (!dataset.length) return 0;
+      let ok = 0;
+      for (const s of dataset) {
+        if (predict(s.x).label === s.label) ok++;
+      }
+      return ok / dataset.length;
+    }
+
+    function readHyperparams() {
+      const lrInput = document.getElementById('lrInput');
+      const epochsInput = document.getElementById('epochsInput');
+      const rawLr = parseFloat(lrInput.value);
+      const rawEpochs = parseInt(epochsInput.value, 10);
+      const lr = Number.isFinite(rawLr) ? Math.min(2, Math.max(0.05, rawLr)) : 0.55;
+      const epochs = Number.isFinite(rawEpochs) ? Math.min(500, Math.max(10, rawEpochs)) : 140;
+      lrInput.value = lr.toFixed(2);
+      epochsInput.value = String(epochs);
+      return { lr, epochs };
+    }
+
+    function trainModel() {
+      const { lr, epochs } = readHyperparams();
+      const trainData = baseTrain.concat(userTrain);
+      const reg = 0.008;
+      const totalW = trainData.reduce((acc, s) => acc + s.weight, 0);
+
+      weights = CLASSES.map(() => new Array(DIM).fill(0));
+      bias = CLASSES.map(() => 0);
+      lossHistory = [];
+
+      for (let ep = 0; ep < epochs; ep++) {
+        const gW = CLASSES.map(() => new Array(DIM).fill(0));
+        const gb = CLASSES.map(() => 0);
+        let lossSum = 0;
+
+        for (const s of trainData) {
+          const { probs } = predict(s.x);
+          lossSum -= s.weight * Math.log(Math.max(probs[s.label], 1e-12));
+          for (let k = 0; k < CLASSES.length; k++) {
+            const diff = (probs[k] - (k === s.label ? 1 : 0)) * s.weight;
+            gb[k] += diff;
+            for (let i = 0; i < DIM; i++) gW[k][i] += diff * s.x[i];
+          }
+        }
+
+        for (let k = 0; k < CLASSES.length; k++) {
+          bias[k] -= lr * (gb[k] / totalW);
+          for (let i = 0; i < DIM; i++) {
+            weights[k][i] -= lr * (gW[k][i] / totalW + reg * weights[k][i]);
+          }
+        }
+        lossHistory.push(lossSum / totalW);
+      }
+
+      stats = {
+        trainAcc: evaluate(trainData),
+        testAcc: evaluate(testSet),
+        loss: lossHistory[lossHistory.length - 1] || 0,
+        count: trainData.length
+      };
+
+      updateMetrics();
+      renderWeights();
+      renderLossChart();
+    }
+
+    function updateMetrics() {
+      document.getElementById('metricTrain').textContent = `${Math.round(stats.trainAcc * 100)}%`;
+      document.getElementById('metricTest').textContent = `${Math.round(stats.testAcc * 100)}%`;
+      document.getElementById('metricLoss').textContent = stats.loss.toFixed(3);
+      document.getElementById('metricSamples').textContent = String(stats.count);
+      document.getElementById('userCountBadge').textContent = `Твоих примеров: ${userTrain.length}`;
+    }
+
+    function renderPreview(vec) {
+      previewCtx.fillStyle = '#020617';
+      previewCtx.fillRect(0, 0, inputPreview.width, inputPreview.height);
+      const cell = inputPreview.width / GRID;
+
+      for (let gy = 0; gy < GRID; gy++) {
+        for (let gx = 0; gx < GRID; gx++) {
+          const val = vec ? vec[gy * GRID + gx] : 0;
+          if (val > 0) {
+            previewCtx.fillStyle = `rgba(56, 189, 248, ${val.toFixed(3)})`;
+            previewCtx.fillRect(gx * cell, gy * cell, cell, cell);
+          }
+          previewCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+          previewCtx.strokeRect(gx * cell, gy * cell, cell, cell);
+        }
+      }
+    }
+
+    function renderWeights() {
+      CLASSES.forEach((_, k) => {
+        const c = weightCanvases[k];
+        const ctx = c.getContext('2d');
+        const wk = weights[k];
+        const maxAbs = Math.max(...wk.map((v) => Math.abs(v)), 0.001);
+        const cell = c.width / GRID;
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        for (let gy = 0; gy < GRID; gy++) {
+          for (let gx = 0; gx < GRID; gx++) {
+            const norm = wk[gy * GRID + gx] / maxAbs;
+            if (Math.abs(norm) < 0.03) continue;
+            ctx.fillStyle = norm > 0
+              ? `rgba(16, 185, 129, ${Math.min(1, norm).toFixed(3)})`
+              : `rgba(244, 63, 94, ${Math.min(1, -norm).toFixed(3)})`;
+            ctx.fillRect(gx * cell, gy * cell, cell, cell);
+          }
+        }
+      });
+    }
+
+    function renderLossChart() {
+      const w = lossCanvas.width;
+      const h = lossCanvas.height;
+      const pad = 28;
+      lossCtx.fillStyle = '#020617';
+      lossCtx.fillRect(0, 0, w, h);
+
+      if (lossHistory.length < 2) return;
+
+      const maxL = Math.max(...lossHistory, 0.1);
+      const minL = Math.min(...lossHistory, 0);
+      const span = Math.max(maxL - minL, 0.01);
+
+      lossCtx.strokeStyle = '#1e293b';
+      lossCtx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = pad + ((h - pad * 2) * i) / 3;
+        lossCtx.beginPath();
+        lossCtx.moveTo(pad, y);
+        lossCtx.lineTo(w - 14, y);
+        lossCtx.stroke();
+      }
+
+      lossCtx.strokeStyle = '#38bdf8';
+      lossCtx.lineWidth = 2.4;
+      lossCtx.beginPath();
+      lossHistory.forEach((val, idx) => {
+        const x = pad + ((w - pad - 14) * idx) / (lossHistory.length - 1);
+        const y = h - pad - ((val - minL) / span) * (h - pad * 2);
+        if (idx === 0) lossCtx.moveTo(x, y);
+        else lossCtx.lineTo(x, y);
+      });
+      lossCtx.stroke();
+
+      lossCtx.fillStyle = '#94a3b8';
+      lossCtx.font = '11px system-ui, sans-serif';
+      lossCtx.fillText(`Loss по эпохам (старт: ${lossHistory[0].toFixed(2)} → финал: ${lossHistory[lossHistory.length - 1].toFixed(2)})`, pad, 16);
+      lossCtx.fillText('1', pad, h - 8);
+      lossCtx.fillText(String(lossHistory.length), w - 34, h - 8);
+    }
+
+    function runPrediction() {
+      const vec = extractVector(drawCanvas);
+      const hint = document.getElementById('drawHint');
+      const status = document.getElementById('retrainStatus');
+
+      if (!vec) {
+        hint.textContent = 'Сначала нарисуй фигуру на холсте.';
+        lastVector = null;
+        retrainButtons.forEach((b) => { b.disabled = true; });
+        return;
+      }
+
+      hint.textContent = 'Готово! Можно дообучить сеть или очистить холст.';
+      status.textContent = '';
+      lastVector = vec;
+      retrainButtons.forEach((b) => { b.disabled = false; });
+
+      const { label, probs } = predict(vec);
+      document.getElementById('topLabel').textContent = CLASSES[label].name;
+      document.getElementById('topConf').textContent = `${(probs[label] * 100).toFixed(1)}%`;
+
+      probs.forEach((p, idx) => {
+        const pct = (p * 100).toFixed(1);
+        probVals[idx].textContent = `${pct}%`;
+        probFills[idx].style.width = `${pct}%`;
+        probFills[idx].classList.toggle('top', idx === label);
+      });
+
+      renderPreview(vec);
+    }
+
+    function addUserExample(label) {
+      if (!lastVector) return;
+      userTrain.push({ x: lastVector.slice(), label, weight: 5 });
+      trainModel();
+      runPrediction();
+      document.getElementById('retrainStatus').textContent = `Добавлен пример «${CLASSES[label].name}» — модель переобучена.`;
+    }
+
+    function canvasCoords(evt) {
+      const rect = drawCanvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left) * (drawCanvas.width / rect.width),
+        y: (evt.clientY - rect.top) * (drawCanvas.height / rect.height)
+      };
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      hasInk = true;
+      drawCanvas.setPointerCapture(e.pointerId);
+      const { x, y } = canvasCoords(e);
+      drawCtx.beginPath();
+      drawCtx.moveTo(x, y);
+      drawCtx.lineTo(x + 0.1, y + 0.1);
+      drawCtx.stroke();
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const { x, y } = canvasCoords(e);
+      drawCtx.lineTo(x, y);
+      drawCtx.stroke();
+    });
+
+    function finishStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (hasInk) runPrediction();
+    }
+
+    drawCanvas.addEventListener('pointerup', finishStroke);
+    drawCanvas.addEventListener('pointercancel', finishStroke);
+
+    document.getElementById('predictBtn').addEventListener('click', runPrediction);
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      hasInk = false;
+      lastVector = null;
+      document.getElementById('topLabel').textContent = '—';
+      document.getElementById('topConf').textContent = '0%';
+      document.getElementById('drawHint').textContent = 'Отпусти кисть — модель оценит рисунок автоматически.';
+      document.getElementById('retrainStatus').textContent = '';
+      probVals.forEach((v) => { v.textContent = '0%'; });
+      probFills.forEach((f) => {
+        f.style.width = '0%';
+        f.classList.remove('top');
+      });
+      retrainButtons.forEach((b) => { b.disabled = true; });
+      renderPreview(null);
+    });
+
+    document.getElementById('retrainAllBtn').addEventListener('click', () => {
+      trainModel();
+      if (lastVector) runPrediction();
+    });
+
+    document.getElementById('resetUserBtn').addEventListener('click', () => {
+      userTrain = [];
+      trainModel();
+      if (lastVector) runPrediction();
+    });
+
+    initDom();
+    buildDatasets();
+    trainModel();
+    renderPreview(null);
+  </script>
+</body>
+</html>
