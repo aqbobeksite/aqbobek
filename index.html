@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroDrive — автопилот на нейросети</title>
+  <title>DualAI — Gemini и ChatGPT</title>
   <style>
     :root {
       --bg: #070b14;
       --surface: #0f172a;
-      --surface-2: #1e293b;
-      --border: #334155;
+      --surface-2: #162033;
+      --border: #283548;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --good: #10b981;
+      --gemini: #38bdf8;
+      --gemini-bg: rgba(56, 189, 248, 0.12);
+      --openai: #10b981;
+      --openai-bg: rgba(16, 185, 129, 0.12);
+      --warn: #fbbf24;
       --bad: #f43f5e;
-      --gold: #fbbf24;
       --radius: 14px;
     }
 
@@ -27,201 +29,113 @@
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 80% 0%, #172554 0%, var(--bg) 50%);
+      background: radial-gradient(circle at 15% 0%, #102447 0%, var(--bg) 48%);
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-
-    .wrap {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     header {
+      flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
     }
 
-    header h1 {
-      font-size: 1.65rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
       letter-spacing: -0.02em;
     }
 
-    header h1 span {
-      color: var(--accent);
+    .brand h1 span {
+      background: linear-gradient(90deg, var(--gemini), var(--openai));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    header p {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .track-bar {
+    .mode-switch {
       display: flex;
-      gap: 6px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 12px;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 11px;
       border: 1px solid var(--border);
     }
 
-    .chip-btn {
+    .mode-btn {
+      border: none;
       background: transparent;
       color: var(--muted);
-      border: none;
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 8px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .chip-btn:hover {
-      color: var(--text);
-    }
-
-    .chip-btn.active {
-      background: var(--surface-2);
-      color: var(--accent);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 16px;
-      align-items: start;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .card-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 10px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-
-    .card-title span {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      background: #020617;
-    }
-
-    #trackCanvas {
-      border: 1px solid var(--border);
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .stat-val {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-top: 1px;
-    }
-
-    .stat-val.gold {
-      color: var(--gold);
-    }
-
-    .stat-val.accent {
-      color: var(--accent);
-    }
-
-    .control-group {
-      margin-bottom: 12px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .speed-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
 
-    .speed-btn {
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 0;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
+    .mode-btn:hover {
+      color: var(--text);
     }
 
-    .speed-btn.active {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
+    .mode-btn.active[data-mode="gemini"] {
+      background: var(--gemini-bg);
+      color: var(--gemini);
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
+    .mode-btn.active[data-mode="openai"] {
+      background: var(--openai-bg);
+      color: var(--openai);
     }
 
-    .btn-stack {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .mode-btn.active[data-mode="both"] {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.gemini { background: var(--gemini); }
+    .dot.openai { background: var(--openai); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
     }
 
     .btn {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
       background: var(--surface-2);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn:hover {
@@ -229,911 +143,1147 @@
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: var(--gemini);
       color: #082f49;
-      border-color: var(--accent);
-      grid-column: span 2;
+      border-color: var(--gemini);
     }
 
-    .net-legend {
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-strip {
+      flex: 0 0 auto;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      font-size: 0.72rem;
+      gap: 8px;
+      padding: 7px 16px;
+      font-size: 0.78rem;
       color: var(--muted);
+      background: rgba(7, 11, 20, 0.65);
+      border-bottom: 1px solid rgba(40, 53, 72, 0.6);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.76rem;
+    }
+
+    .badge.live {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .badge.demo {
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+
+    main {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 16px;
+    }
+
+    .chat-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .empty-state {
+      margin: 48px auto 0;
+      max-width: 660px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .empty-state h2 {
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .starters {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin-top: 8px;
     }
 
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 16px;
-      margin-top: 16px;
+    .starter {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      line-height: 1.35;
     }
 
-    .steps {
+    .starter:hover {
+      border-color: var(--gemini);
+      background: var(--surface-2);
+    }
+
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-msg {
+      align-self: flex-end;
+      max-width: 82%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 11px 15px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .replies-grid {
       display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .replies-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reply-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .reply-card.gemini {
+      border-top: 2px solid var(--gemini);
+    }
+
+    .reply-card.openai {
+      border-top: 2px solid var(--openai);
+    }
+
+    .reply-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
+    }
+
+    .reply-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .reply-meta {
+      color: var(--muted);
+      font-size: 0.74rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reply-body {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      word-break: break-word;
+    }
+
+    .reply-body.error {
+      color: #fda4af;
+    }
+
+    .reply-body.loading {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.86em;
+      color: #e2e8f0;
+    }
+
+    .code-wrap {
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
-    .steps strong {
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
       color: var(--text);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
     }
 
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 5px;
+    .copy-btn:hover {
+      border-color: var(--gemini);
     }
 
-    @media (max-width: 960px) {
-      .layout,
-      .bottom-grid {
+    .code-wrap pre {
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    footer {
+      flex: 0 0 auto;
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.94);
+    }
+
+    .composer {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    #promptInput {
+      flex: 1 1 auto;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.93rem;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    #promptInput:focus {
+      border-color: var(--gemini);
+    }
+
+    #sendBtn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+    }
+
+    .modal-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .provider-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .provider-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--gemini);
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row-inline input {
+      flex: 1 1 auto;
+    }
+
+    .load-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .load-status.ok { color: #6ee7b7; }
+    .load-status.err { color: #fda4af; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .replies-grid.two-col,
+      .starters {
         grid-template-columns: 1fr;
+      }
+
+      .user-msg {
+        max-width: 94%;
       }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Neuro<span>Drive</span></h1>
-        <p>40 машин с датчиками-лучами и нейросетью учатся проходить трассу без подсказок</p>
-      </div>
-      <div class="track-bar" id="trackBtns">
-        <button type="button" class="chip-btn active" data-track="0">Овал</button>
-        <button type="button" class="chip-btn" data-track="1">Змейка</button>
-        <button type="button" class="chip-btn" data-track="2">Серпантин</button>
-      </div>
-    </header>
-
-    <div class="layout">
-      <div class="card">
-        <div class="card-title">
-          Трасса и обучение
-          <span id="genTimer">Таймер поколения: 0%</span>
-        </div>
-        <canvas id="trackCanvas" width="860" height="520"></canvas>
-      </div>
-
-      <aside class="card">
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-label">Поколение</div>
-            <div class="stat-val accent" id="statGen">1</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">Живые машины</div>
-            <div class="stat-val" id="statAlive">40/40</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">Рекорд (точки)</div>
-            <div class="stat-val gold" id="statBest">0</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">Полных кругов</div>
-            <div class="stat-val" id="statLaps">0</div>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <div class="control-label">
-            <span>Скорость симуляции</span>
-            <span id="speedNote">обычная</span>
-          </div>
-          <div class="speed-row" id="speedBtns">
-            <button type="button" class="speed-btn active" data-speed="1">1×</button>
-            <button type="button" class="speed-btn" data-speed="2">2×</button>
-            <button type="button" class="speed-btn" data-speed="5">5×</button>
-            <button type="button" class="speed-btn" data-speed="10">10×</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <div class="control-label">
-            <span>Сила мутации</span>
-            <span id="mutVal">22%</span>
-          </div>
-          <input id="mutSlider" type="range" min="5" max="50" step="1" value="22">
-        </div>
-
-        <div class="btn-stack">
-          <button type="button" class="btn btn-primary" id="pauseBtn">Пауза (Пробел)</button>
-          <button type="button" class="btn" id="nextGenBtn">След. поколение</button>
-          <button type="button" class="btn" id="resetBtn">Сбросить ИИ</button>
-        </div>
-
-        <div class="card-title" style="margin-bottom:6px;">
-          Мозг лидера (6 → 6 → 2)
-          <span>live</span>
-        </div>
-        <canvas id="netCanvas" width="280" height="225"></canvas>
-        <div class="net-legend">
-          <span><i class="dot" style="background:var(--good);"></i>плюс-сигнал</span>
-          <span><i class="dot" style="background:var(--bad);"></i>минус-сигнал</span>
-        </div>
-      </aside>
+  <header>
+    <div class="brand">
+      <h1>Dual<span>AI</span></h1>
     </div>
 
-    <div class="bottom-grid">
-      <div class="card">
-        <div class="card-title">
-          Прогресс по поколениям
-          <span><i class="dot" style="background:var(--gold);"></i>лучшая  <i class="dot" style="background:var(--accent);"></i>средняя</span>
-        </div>
-        <canvas id="chartCanvas" width="680" height="150"></canvas>
+    <div class="mode-switch" role="group" aria-label="Выбор нейросети">
+      <button type="button" class="mode-btn active" data-mode="gemini">
+        <i class="dot gemini"></i>Gemini
+      </button>
+      <button type="button" class="mode-btn" data-mode="openai">
+        <i class="dot openai"></i>ChatGPT
+      </button>
+      <button type="button" class="mode-btn" data-mode="both">
+        Оба сразу
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="newChatBtn">Новый чат</button>
+      <button type="button" class="btn" id="settingsBtn">Ключи и модели</button>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <div class="badges">
+      <button type="button" class="badge demo" id="geminiBadge">Gemini: Демо</button>
+      <button type="button" class="badge demo" id="openaiBadge">ChatGPT: Демо</button>
+    </div>
+    <span id="modeHint">Без ключей работает локальный демо-режим.</span>
+  </div>
+
+  <main id="chatScroll">
+    <div class="chat-container" id="messages"></div>
+  </main>
+
+  <footer>
+    <div class="composer">
+      <textarea id="promptInput" rows="1" placeholder="Напиши вопрос для выбранной нейросети..."></textarea>
+      <button type="button" class="btn btn-primary" id="sendBtn">Отправить</button>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Ключи и модели</h2>
+        <button type="button" class="btn" id="closeModalBtn">Закрыть</button>
       </div>
 
-      <div class="card">
-        <div class="card-title">Как работает ИИ внутри</div>
-        <div class="steps">
-          <div><strong>1. Восприятие:</strong> 5 лучей-лидаров измеряют расстояние до стен трассы (0 — стена вплотную, 1 — свободно), 6-й вход — скорость.</div>
-          <div><strong>2. Нейросеть:</strong> 6 входов идут в скрытый слой из 6 нейронов (tanh), затем в 2 выхода — угол руля и газ.</div>
-          <div><strong>3. Отбор:</strong> награда — количество пройденных контрольных точек. Два лучших мозга переходят без изменений, остальные — потомки с мутациями.</div>
+      <p class="modal-note">
+        Ключи хранятся только в памяти этого браузера (localStorage) и не попадают в репозиторий GitHub.
+        Запросы уходят напрямую к серверам Google или OpenAI.
+      </p>
+
+      <div class="provider-box">
+        <div class="provider-title"><i class="dot gemini"></i>Google Gemini</div>
+        <div class="field">
+          <label for="geminiKeyInput">API-ключ (Google AI Studio)</label>
+          <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza...">
         </div>
+        <div class="field">
+          <label for="geminiModelInput">Модель</label>
+          <div class="row-inline">
+            <input id="geminiModelInput" list="geminiModelsList" placeholder="Нажми «Загрузить» после ввода ключа">
+            <button type="button" class="btn" id="loadGeminiBtn">Загрузить</button>
+          </div>
+          <datalist id="geminiModelsList"></datalist>
+        </div>
+        <div class="load-status" id="geminiLoadStatus"></div>
+      </div>
+
+      <div class="provider-box">
+        <div class="provider-title"><i class="dot openai"></i>OpenAI ChatGPT</div>
+        <div class="field">
+          <label for="openaiKeyInput">API-ключ (OpenAI Platform)</label>
+          <input id="openaiKeyInput" type="password" autocomplete="off" placeholder="sk-...">
+        </div>
+        <div class="field">
+          <label for="openaiModelInput">Модель</label>
+          <div class="row-inline">
+            <input id="openaiModelInput" list="openaiModelsList" placeholder="Нажми «Загрузить» после ввода ключа">
+            <button type="button" class="btn" id="loadOpenaiBtn">Загрузить</button>
+          </div>
+          <datalist id="openaiModelsList"></datalist>
+        </div>
+        <div class="load-status" id="openaiLoadStatus"></div>
+      </div>
+
+      <div class="field">
+        <label for="systemPromptInput">Системная инструкция (общая для обеих моделей)</label>
+        <textarea id="systemPromptInput" rows="2"></textarea>
+      </div>
+
+      <label class="check-row">
+        <input id="forceDemoInput" type="checkbox">
+        <span>Принудительно оставить демо-режим (даже если ключи введены)</span>
+      </label>
+
+      <div class="modal-foot">
+        <button type="button" class="btn" id="clearKeysBtn">Удалить ключи</button>
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Сохранить</button>
       </div>
     </div>
   </div>
 
   <script>
-    const W = 860;
-    const H = 520;
-    const POP_SIZE = 40;
-    const MAX_GEN_TICKS = 1150;
-    const MAX_STALL_TICKS = 110;
-    const RAY_ANGLES = [-1.05, -0.52, 0, 0.52, 1.05];
-    const RAY_LENGTH = 165;
-    const MAX_SPEED = 4.5;
-    const MIN_SPEED = 1.1;
+    const CONFIG_KEY = 'dualai_config_v1';
+    const TURNS_KEY = 'dualai_turns_v1';
+    const MAX_SAVED_TURNS = 30;
 
-    const INPUTS = 6;
-    const HIDDEN = 6;
-    const OUTPUTS = 2;
+    const DEFAULT_CONFIG = {
+      geminiKey: '',
+      geminiModel: '',
+      openaiKey: '',
+      openaiModel: '',
+      systemPrompt: 'Отвечай понятно и коротко на русском языке.',
+      forceDemo: false
+    };
 
-    const TRACK_DEFS = [
-      {
-        width: 88,
-        points: [
-          [260, 118], [455, 112], [665, 128], [755, 245],
-          [690, 392], [495, 362], [310, 415], [132, 355], [112, 222]
-        ]
-      },
-      {
-        width: 80,
-        points: [
-          [200, 110], [445, 108], [690, 116], [762, 240],
-          [688, 392], [520, 412], [420, 278], [275, 416],
-          [125, 360], [110, 218]
-        ]
-      },
-      {
-        width: 68,
-        points: [
-          [220, 104], [500, 104], [738, 128], [752, 244],
-          [560, 232], [570, 315], [748, 396], [560, 438],
-          [230, 422], [302, 286], [132, 268], [118, 152]
-        ]
-      }
+    const STARTERS = [
+      'Объясни простыми словами, как работает нейросеть',
+      'Напиши функцию на Python для проверки палиндрома',
+      'В чём разница между Gemini и ChatGPT?',
+      'Придумай 3 темы для проекта по информатике'
     ];
 
-    const trackCanvas = document.getElementById('trackCanvas');
-    const trackCtx = trackCanvas.getContext('2d');
-    const netCanvas = document.getElementById('netCanvas');
-    const netCtx = netCanvas.getContext('2d');
-    const chartCanvas = document.getElementById('chartCanvas');
-    const chartCtx = chartCanvas.getContext('2d');
+    const state = {
+      mode: 'gemini',
+      busy: false,
+      config: loadJson(CONFIG_KEY, DEFAULT_CONFIG),
+      turns: loadJson(TURNS_KEY, [])
+    };
 
-    let currentTrackIdx = 0;
-    let track = null;
-    let cars = [];
-    let generation = 1;
-    let genTicks = 0;
-    let simSpeed = 1;
-    let mutationRate = 0.22;
-    let paused = false;
-    let bestEver = 0;
-    let maxLapsEver = 0;
-    let history = [];
+    const els = {
+      messages: document.getElementById('messages'),
+      chatScroll: document.getElementById('chatScroll'),
+      promptInput: document.getElementById('promptInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      newChatBtn: document.getElementById('newChatBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      geminiBadge: document.getElementById('geminiBadge'),
+      openaiBadge: document.getElementById('openaiBadge'),
+      modeHint: document.getElementById('modeHint'),
+      modal: document.getElementById('settingsModal'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      clearKeysBtn: document.getElementById('clearKeysBtn'),
+      geminiKeyInput: document.getElementById('geminiKeyInput'),
+      geminiModelInput: document.getElementById('geminiModelInput'),
+      geminiModelsList: document.getElementById('geminiModelsList'),
+      geminiLoadStatus: document.getElementById('geminiLoadStatus'),
+      loadGeminiBtn: document.getElementById('loadGeminiBtn'),
+      openaiKeyInput: document.getElementById('openaiKeyInput'),
+      openaiModelInput: document.getElementById('openaiModelInput'),
+      openaiModelsList: document.getElementById('openaiModelsList'),
+      openaiLoadStatus: document.getElementById('openaiLoadStatus'),
+      loadOpenaiBtn: document.getElementById('loadOpenaiBtn'),
+      systemPromptInput: document.getElementById('systemPromptInput'),
+      forceDemoInput: document.getElementById('forceDemoInput')
+    };
 
-    function randRange(min, max) {
-      return min + Math.random() * (max - min);
-    }
-
-    function clamp(v, min, max) {
-      return v < min ? min : (v > max ? max : v);
-    }
-
-    function smoothClosedChaikin(points, iterations = 3) {
-      let pts = points;
-      for (let it = 0; it < iterations; it++) {
-        const next = [];
-        const n = pts.length;
-        for (let i = 0; i < n; i++) {
-          const a = pts[i];
-          const b = pts[(i + 1) % n];
-          next.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
-          next.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
-        }
-        pts = next;
-      }
-      return pts;
-    }
-
-    function buildTrack(def) {
-      const smooth = smoothClosedChaikin(def.points, 3);
-      const spacing = 18;
-      const waypoints = [smooth[0]];
-      let carry = 0;
-
-      for (let i = 1; i <= smooth.length; i++) {
-        const prev = smooth[i - 1];
-        const curr = smooth[i % smooth.length];
-        const dx = curr[0] - prev[0];
-        const dy = curr[1] - prev[1];
-        const seg = Math.hypot(dx, dy);
-        if (seg === 0) continue;
-
-        let walked = 0;
-        while (carry + (seg - walked) >= spacing) {
-          walked += spacing - carry;
-          const f = walked / seg;
-          waypoints.push([prev[0] + dx * f, prev[1] + dy * f]);
-          carry = 0;
-        }
-        carry += seg - walked;
-      }
-
-      if (waypoints.length > 2) {
-        const last = waypoints[waypoints.length - 1];
-        const first = waypoints[0];
-        if (Math.hypot(last[0] - first[0], last[1] - first[1]) < spacing * 0.5) {
-          waypoints.pop();
-        }
-      }
-
-      const maskCanvas = document.createElement('canvas');
-      maskCanvas.width = W;
-      maskCanvas.height = H;
-      const mCtx = maskCanvas.getContext('2d');
-      mCtx.fillStyle = '#000000';
-      mCtx.fillRect(0, 0, W, H);
-      traceLoop(mCtx, smooth);
-      mCtx.strokeStyle = '#ffffff';
-      mCtx.lineWidth = def.width;
-      mCtx.lineJoin = 'round';
-      mCtx.lineCap = 'round';
-      mCtx.stroke();
-
-      const img = mCtx.getImageData(0, 0, W, H).data;
-      const mask = new Uint8Array(W * H);
-      for (let i = 0; i < mask.length; i++) {
-        mask[i] = img[i * 4] > 127 ? 1 : 0;
-      }
-
-      const bg = document.createElement('canvas');
-      bg.width = W;
-      bg.height = H;
-      const bCtx = bg.getContext('2d');
-      bCtx.fillStyle = '#081220';
-      bCtx.fillRect(0, 0, W, H);
-
-      bCtx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
-      bCtx.lineWidth = 1;
-      for (let x = 0; x < W; x += 40) {
-        bCtx.beginPath();
-        bCtx.moveTo(x, 0);
-        bCtx.lineTo(x, H);
-        bCtx.stroke();
-      }
-      for (let y = 0; y < H; y += 40) {
-        bCtx.beginPath();
-        bCtx.moveTo(0, y);
-        bCtx.lineTo(W, y);
-        bCtx.stroke();
-      }
-
-      traceLoop(bCtx, smooth);
-      bCtx.strokeStyle = '#334155';
-      bCtx.lineWidth = def.width + 12;
-      bCtx.lineJoin = 'round';
-      bCtx.lineCap = 'round';
-      bCtx.stroke();
-
-      traceLoop(bCtx, smooth);
-      bCtx.strokeStyle = '#1e293b';
-      bCtx.lineWidth = def.width;
-      bCtx.lineJoin = 'round';
-      bCtx.lineCap = 'round';
-      bCtx.stroke();
-
-      bCtx.save();
-      bCtx.setLineDash([12, 12]);
-      traceLoop(bCtx, smooth);
-      bCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-      bCtx.lineWidth = 2;
-      bCtx.stroke();
-      bCtx.restore();
-
-      const p0 = waypoints[0];
-      const p1 = waypoints[1];
-      const startAngle = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
-
-      bCtx.save();
-      bCtx.translate(p0[0], p0[1]);
-      bCtx.rotate(startAngle);
-      const half = def.width / 2;
-      const cell = 8;
-      for (let y = -half; y < half; y += cell) {
-        for (let col = 0; col < 2; col++) {
-          const row = Math.floor((y + half) / cell);
-          bCtx.fillStyle = (row + col) % 2 === 0 ? '#f8fafc' : '#0f172a';
-          bCtx.fillRect(-cell + col * cell, y, cell, Math.min(cell, half - y));
-        }
-      }
-      bCtx.restore();
-
-      return { waypoints, mask, bg, startAngle, width: def.width };
-    }
-
-    function traceLoop(ctx, pts) {
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.closePath();
-    }
-
-    class NeuralNet {
-      constructor(copyFrom) {
-        if (copyFrom) {
-          this.wIH = copyFrom.wIH.map((row) => row.slice());
-          this.bH = copyFrom.bH.slice();
-          this.wHO = copyFrom.wHO.map((row) => row.slice());
-          this.bO = copyFrom.bO.slice();
-        } else {
-          this.wIH = Array.from({ length: HIDDEN }, () =>
-            Array.from({ length: INPUTS }, () => randRange(-1, 1))
-          );
-          this.bH = Array.from({ length: HIDDEN }, () => randRange(-0.5, 0.5));
-          this.wHO = Array.from({ length: OUTPUTS }, () =>
-            Array.from({ length: HIDDEN }, () => randRange(-1, 1))
-          );
-          this.bO = Array.from({ length: OUTPUTS }, () => randRange(-0.5, 0.5));
-        }
-        this.lastIn = new Array(INPUTS).fill(0);
-        this.lastHid = new Array(HIDDEN).fill(0);
-        this.lastOut = new Array(OUTPUTS).fill(0);
-      }
-
-      forward(inputs) {
-        this.lastIn = inputs.slice();
-        const hid = new Array(HIDDEN);
-        for (let h = 0; h < HIDDEN; h++) {
-          let sum = this.bH[h];
-          const row = this.wIH[h];
-          for (let i = 0; i < INPUTS; i++) sum += row[i] * inputs[i];
-          hid[h] = Math.tanh(sum);
-        }
-        this.lastHid = hid;
-
-        const out = new Array(OUTPUTS);
-        for (let o = 0; o < OUTPUTS; o++) {
-          let sum = this.bO[o];
-          const row = this.wHO[o];
-          for (let h = 0; h < HIDDEN; h++) sum += row[h] * hid[h];
-          out[o] = Math.tanh(sum);
-        }
-        this.lastOut = out;
-        return out;
-      }
-
-      clone() {
-        return new NeuralNet(this);
-      }
-
-      mutate(rate, strength = 0.42) {
-        const nudge = (v) => (Math.random() < rate ? clamp(v + randRange(-strength, strength), -3, 3) : v);
-        this.wIH = this.wIH.map((row) => row.map(nudge));
-        this.bH = this.bH.map(nudge);
-        this.wHO = this.wHO.map((row) => row.map(nudge));
-        this.bO = this.bO.map(nudge);
-        return this;
-      }
-
-      static crossover(a, b) {
-        const child = new NeuralNet();
-        for (let h = 0; h < HIDDEN; h++) {
-          for (let i = 0; i < INPUTS; i++) {
-            child.wIH[h][i] = Math.random() < 0.5 ? a.wIH[h][i] : b.wIH[h][i];
-          }
-          child.bH[h] = Math.random() < 0.5 ? a.bH[h] : b.bH[h];
-        }
-        for (let o = 0; o < OUTPUTS; o++) {
-          for (let h = 0; h < HIDDEN; h++) {
-            child.wHO[o][h] = Math.random() < 0.5 ? a.wHO[o][h] : b.wHO[o][h];
-          }
-          child.bO[o] = Math.random() < 0.5 ? a.bO[o] : b.bO[o];
-        }
-        return child;
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return structuredClone(fallback);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : [];
+        return { ...fallback, ...parsed };
+      } catch {
+        return structuredClone(fallback);
       }
     }
 
-    function isOnRoad(x, y) {
-      const ix = Math.round(x);
-      const iy = Math.round(y);
-      if (ix < 0 || ix >= W || iy < 0 || iy >= H) return false;
-      return track.mask[iy * W + ix] === 1;
+    function saveConfig() {
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+      } catch {}
     }
 
-    function spawnCar(brain, isElite = false) {
-      const p0 = track.waypoints[0];
-      return {
-        x: p0[0],
-        y: p0[1],
-        angle: track.startAngle,
-        speed: 2.0,
-        alive: true,
-        brain,
-        isElite,
-        rays: new Array(RAY_ANGLES.length).fill(1),
-        wpIndex: 0,
-        progress: 0,
-        laps: 0,
-        stallTicks: 0,
-        speedSum: 0,
-        fitness: 0
-      };
+    function saveTurns() {
+      try {
+        const clean = state.turns.slice(-MAX_SAVED_TURNS).map((t) => {
+          const item = { id: t.id, user: t.user };
+          if (t.gemini && !t.gemini.loading) item.gemini = t.gemini;
+          if (t.openai && !t.openai.loading) item.openai = t.openai;
+          return item;
+        });
+        localStorage.setItem(TURNS_KEY, JSON.stringify(clean));
+      } catch {}
     }
 
-    function castRays(car) {
-      for (let r = 0; r < RAY_ANGLES.length; r++) {
-        const a = car.angle + RAY_ANGLES[r];
-        const cos = Math.cos(a);
-        const sin = Math.sin(a);
-        let dist = RAY_LENGTH;
-        for (let d = 6; d <= RAY_LENGTH; d += 3) {
-          if (!isOnRoad(car.x + cos * d, car.y + sin * d)) {
-            dist = d;
-            break;
-          }
-        }
-        car.rays[r] = dist / RAY_LENGTH;
-      }
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
-    function stepCar(car) {
-      if (!car.alive) return;
-
-      castRays(car);
-      const inputs = [...car.rays, car.speed / MAX_SPEED];
-      const [steer, throttle] = car.brain.forward(inputs);
-
-      car.angle += steer * 0.088;
-      car.speed = clamp(car.speed + (throttle * 0.16 + 0.06), MIN_SPEED, MAX_SPEED);
-      car.x += Math.cos(car.angle) * car.speed;
-      car.y += Math.sin(car.angle) * car.speed;
-      car.speedSum += car.speed;
-
-      const hl = 9.5;
-      const hw = 5;
-      const cos = Math.cos(car.angle);
-      const sin = Math.sin(car.angle);
-      const corners = [
-        [car.x + cos * hl - sin * hw, car.y + sin * hl + cos * hw],
-        [car.x + cos * hl + sin * hw, car.y + sin * hl - cos * hw],
-        [car.x - cos * hl - sin * hw, car.y - sin * hl + cos * hw],
-        [car.x - cos * hl + sin * hw, car.y - sin * hl - cos * hw]
-      ];
-      for (let i = 0; i < corners.length; i++) {
-        if (!isOnRoad(corners[i][0], corners[i][1])) {
-          car.alive = false;
-          break;
+    function renderInline(raw) {
+      const parts = raw.split(/(`[^`]+`)/g);
+      return parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          return `<code class="inline-code">${escapeHtml(part.slice(1, -1))}</code>`;
         }
+        return escapeHtml(part)
+          .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
+      }).join('');
+    }
+
+    function renderMarkdown(text) {
+      const fenceRe = /```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g;
+      let html = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = fenceRe.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          html += renderInline(text.slice(lastIndex, match.index));
+        }
+        const lang = escapeHtml(match[1] || 'code');
+        const code = escapeHtml(match[2].replace(/\n$/, ''));
+        html += `<div class="code-wrap"><div class="code-head"><span>${lang}</span><button type="button" class="copy-btn">Копировать</button></div><pre><code>${code}</code></pre></div>`;
+        lastIndex = fenceRe.lastIndex;
       }
 
-      const wps = track.waypoints;
-      const totalWp = wps.length;
-      let bestIdx = car.wpIndex;
-      let bestDistSq = Infinity;
-      for (let offset = -1; offset <= 6; offset++) {
-        const idx = (car.wpIndex + offset + totalWp) % totalWp;
-        const wp = wps[idx];
-        const dSq = (wp[0] - car.x) ** 2 + (wp[1] - car.y) ** 2;
-        if (dSq < bestDistSq) {
-          bestDistSq = dSq;
-          bestIdx = idx;
-        }
+      if (lastIndex < text.length) {
+        html += renderInline(text.slice(lastIndex));
       }
+      return html;
+    }
 
-      let delta = bestIdx - car.wpIndex;
-      if (delta < -totalWp / 2) delta += totalWp;
-      if (delta > totalWp / 2) delta -= totalWp;
+    function isLive(provider) {
+      if (state.config.forceDemo) return false;
+      return provider === 'gemini'
+        ? Boolean(state.config.geminiKey.trim())
+        : Boolean(state.config.openaiKey.trim());
+    }
 
-      if (delta > 0 && delta <= 6) {
-        car.progress += delta;
-        car.wpIndex = bestIdx;
-        car.stallTicks = 0;
-        if (car.progress >= (car.laps + 1) * totalWp) {
-          car.laps += 1;
-        }
+    function updateStatusUi() {
+      const gLive = isLive('gemini');
+      const oLive = isLive('openai');
+
+      els.geminiBadge.className = `badge ${gLive ? 'live' : 'demo'}`;
+      els.geminiBadge.textContent = gLive
+        ? `Gemini: Live${state.config.geminiModel ? ' · ' + state.config.geminiModel : ''}`
+        : 'Gemini: Демо';
+
+      els.openaiBadge.className = `badge ${oLive ? 'live' : 'demo'}`;
+      els.openaiBadge.textContent = oLive
+        ? `ChatGPT: Live${state.config.openaiModel ? ' · ' + state.config.openaiModel : ''}`
+        : 'ChatGPT: Демо';
+
+      if (gLive && oLive) {
+        els.modeHint.textContent = 'Обе модели подключены к API.';
+      } else if (gLive || oLive) {
+        els.modeHint.textContent = 'Одна модель через API, вторая — в демо-режиме.';
       } else {
-        car.stallTicks += 1;
-        if (car.stallTicks >= MAX_STALL_TICKS) {
-          car.alive = false;
-        }
+        els.modeHint.textContent = 'Без ключей работает локальный демо-режим.';
       }
 
-      car.fitness = car.progress + car.speedSum * 0.0005;
-      if (car.progress > bestEver) bestEver = car.progress;
-      if (car.laps > maxLapsEver) maxLapsEver = car.laps;
-    }
-
-    function pickParent(pool) {
-      let best = pool[Math.floor(Math.random() * pool.length)];
-      for (let i = 0; i < 2; i++) {
-        const cand = pool[Math.floor(Math.random() * pool.length)];
-        if (cand.fitness > best.fitness) best = cand;
-      }
-      return best.brain;
-    }
-
-    function evolve() {
-      const sorted = cars.slice().sort((a, b) => b.fitness - a.fitness);
-      const bestProg = sorted[0].progress;
-      const avgProg = sorted.reduce((acc, c) => acc + c.progress, 0) / sorted.length;
-      history.push({ best: bestProg, avg: avgProg });
-      if (history.length > 60) history.shift();
-
-      const topPool = sorted.slice(0, 10);
-      const nextCars = [];
-
-      nextCars.push(spawnCar(sorted[0].brain.clone(), true));
-      nextCars.push(spawnCar(sorted[1].brain.clone(), true));
-
-      for (let i = 2; i < 10; i++) {
-        const parent = i % 2 === 0 ? sorted[0].brain : sorted[1].brain;
-        nextCars.push(spawnCar(parent.clone().mutate(mutationRate, 0.32), false));
-      }
-
-      for (let i = 10; i < POP_SIZE - 4; i++) {
-        const child = NeuralNet.crossover(pickParent(topPool), pickParent(topPool));
-        child.mutate(mutationRate, 0.48);
-        nextCars.push(spawnCar(child, false));
-      }
-
-      while (nextCars.length < POP_SIZE) {
-        nextCars.push(spawnCar(new NeuralNet(), false));
-      }
-
-      cars = nextCars;
-      generation += 1;
-      genTicks = 0;
-      renderChart();
-    }
-
-    function resetAll() {
-      generation = 1;
-      genTicks = 0;
-      bestEver = 0;
-      maxLapsEver = 0;
-      history = [];
-      cars = Array.from({ length: POP_SIZE }, () => spawnCar(new NeuralNet(), false));
-      renderChart();
-      updateUI();
-    }
-
-    function switchTrack(idx) {
-      currentTrackIdx = idx;
-      track = buildTrack(TRACK_DEFS[idx]);
-      document.querySelectorAll('#trackBtns .chip-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.track) === idx);
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
       });
-      cars = cars.map((c) => spawnCar(c.brain.clone(), c.isElite));
-      genTicks = 0;
-      updateUI();
     }
 
-    function getLeader() {
-      let bestAlive = null;
-      let bestAny = cars[0];
-      for (let i = 0; i < cars.length; i++) {
-        const c = cars[i];
-        if (c.fitness >= bestAny.fitness) bestAny = c;
-        if (c.alive && (!bestAlive || c.fitness >= bestAlive.fitness)) bestAlive = c;
-      }
-      return bestAlive || bestAny;
-    }
-
-    function renderTrack() {
-      trackCtx.drawImage(track.bg, 0, 0);
-      const leader = getLeader();
-
-      for (let i = 0; i < cars.length; i++) {
-        const c = cars[i];
-        if (c === leader) continue;
-        drawCar(c, false);
-      }
-
-      if (leader && leader.alive) {
-        for (let r = 0; r < RAY_ANGLES.length; r++) {
-          const a = leader.angle + RAY_ANGLES[r];
-          const len = leader.rays[r] * RAY_LENGTH;
-          const ex = leader.x + Math.cos(a) * len;
-          const ey = leader.y + Math.sin(a) * len;
-          trackCtx.strokeStyle = leader.rays[r] < 0.35
-            ? 'rgba(244, 63, 94, 0.7)'
-            : 'rgba(56, 189, 248, 0.55)';
-          trackCtx.lineWidth = 1.5;
-          trackCtx.beginPath();
-          trackCtx.moveTo(leader.x, leader.y);
-          trackCtx.lineTo(ex, ey);
-          trackCtx.stroke();
-
-          trackCtx.fillStyle = leader.rays[r] < 0.35 ? '#f43f5e' : '#38bdf8';
-          trackCtx.beginPath();
-          trackCtx.arc(ex, ey, 2.8, 0, Math.PI * 2);
-          trackCtx.fill();
-        }
-      }
-
-      if (leader) drawCar(leader, true);
-    }
-
-    function drawCar(car, isLeader) {
-      trackCtx.save();
-      trackCtx.translate(car.x, car.y);
-      trackCtx.rotate(car.angle);
-
-      if (!car.alive) {
-        trackCtx.fillStyle = 'rgba(244, 63, 94, 0.25)';
-        trackCtx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
-      } else if (isLeader) {
-        trackCtx.fillStyle = '#fbbf24';
-        trackCtx.strokeStyle = '#ffffff';
-      } else if (car.isElite) {
-        trackCtx.fillStyle = 'rgba(16, 185, 129, 0.85)';
-        trackCtx.strokeStyle = '#ecfdf5';
-      } else {
-        trackCtx.fillStyle = 'rgba(56, 189, 248, 0.62)';
-        trackCtx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
-      }
-
-      trackCtx.lineWidth = isLeader ? 1.8 : 1;
-      trackCtx.beginPath();
-      trackCtx.roundRect(-11, -6, 22, 12, 3);
-      trackCtx.fill();
-      trackCtx.stroke();
-
-      if (car.alive) {
-        trackCtx.fillStyle = isLeader ? '#0f172a' : 'rgba(15, 23, 42, 0.65)';
-        trackCtx.fillRect(2, -4, 5, 8);
-      }
-      trackCtx.restore();
-    }
-
-    function renderNetwork(brain) {
-      const w = netCanvas.width;
-      const h = netCanvas.height;
-      netCtx.fillStyle = '#020617';
-      netCtx.fillRect(0, 0, w, h);
-
-      const xCols = [48, 140, 228];
-      const inLabels = ['L2', 'L1', 'C', 'R1', 'R2', 'V'];
-      const outLabels = ['Руль', 'Газ'];
-
-      const getPos = (colIdx, count, i) => {
-        const padY = count === 2 ? 68 : 26;
-        const span = h - padY * 2;
-        return [xCols[colIdx], count === 1 ? h / 2 : padY + (span * i) / (count - 1)];
-      };
-
-      for (let hi = 0; hi < HIDDEN; hi++) {
-        const [x2, y2] = getPos(1, HIDDEN, hi);
-        for (let ii = 0; ii < INPUTS; ii++) {
-          const [x1, y1] = getPos(0, INPUTS, ii);
-          const wt = brain.wIH[hi][ii];
-          const alpha = Math.min(0.9, Math.abs(wt) * 0.45 + 0.08);
-          netCtx.strokeStyle = wt >= 0
-            ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
-            : `rgba(244, 63, 94, ${alpha.toFixed(2)})`;
-          netCtx.lineWidth = Math.max(0.7, Math.min(2.6, Math.abs(wt) * 1.1));
-          netCtx.beginPath();
-          netCtx.moveTo(x1, y1);
-          netCtx.lineTo(x2, y2);
-          netCtx.stroke();
-        }
-      }
-
-      for (let oi = 0; oi < OUTPUTS; oi++) {
-        const [x2, y2] = getPos(2, OUTPUTS, oi);
-        for (let hi = 0; hi < HIDDEN; hi++) {
-          const [x1, y1] = getPos(1, HIDDEN, hi);
-          const wt = brain.wHO[oi][hi];
-          const alpha = Math.min(0.9, Math.abs(wt) * 0.45 + 0.08);
-          netCtx.strokeStyle = wt >= 0
-            ? `rgba(16, 185, 129, ${alpha.toFixed(2)})`
-            : `rgba(244, 63, 94, ${alpha.toFixed(2)})`;
-          netCtx.lineWidth = Math.max(0.8, Math.min(2.8, Math.abs(wt) * 1.2));
-          netCtx.beginPath();
-          netCtx.moveTo(x1, y1);
-          netCtx.lineTo(x2, y2);
-          netCtx.stroke();
-        }
-      }
-
-      const drawNode = (x, y, val, label, side) => {
-        const intensity = clamp(Math.abs(val), 0, 1);
-        netCtx.fillStyle = val >= 0
-          ? `rgba(56, 189, 248, ${(0.22 + intensity * 0.78).toFixed(2)})`
-          : `rgba(244, 63, 94, ${(0.22 + intensity * 0.78).toFixed(2)})`;
-        netCtx.strokeStyle = '#e2e8f0';
-        netCtx.lineWidth = 1.2;
-        netCtx.beginPath();
-        netCtx.arc(x, y, 8.5, 0, Math.PI * 2);
-        netCtx.fill();
-        netCtx.stroke();
-
-        if (label) {
-          netCtx.fillStyle = '#cbd5e1';
-          netCtx.font = '10px system-ui, sans-serif';
-          netCtx.textAlign = side === 'left' ? 'right' : 'left';
-          netCtx.textBaseline = 'middle';
-          netCtx.fillText(label, side === 'left' ? x - 13 : x + 13, y);
-        }
-      };
-
-      for (let i = 0; i < INPUTS; i++) {
-        const [x, y] = getPos(0, INPUTS, i);
-        drawNode(x, y, brain.lastIn[i], inLabels[i], 'left');
-      }
-      for (let i = 0; i < HIDDEN; i++) {
-        const [x, y] = getPos(1, HIDDEN, i);
-        drawNode(x, y, brain.lastHid[i], null, null);
-      }
-      for (let i = 0; i < OUTPUTS; i++) {
-        const [x, y] = getPos(2, OUTPUTS, i);
-        drawNode(x, y, brain.lastOut[i], outLabels[i], 'right');
-      }
-    }
-
-    function renderChart() {
-      const w = chartCanvas.width;
-      const h = chartCanvas.height;
-      const padL = 36;
-      const padR = 14;
-      const padT = 16;
-      const padB = 24;
-
-      chartCtx.fillStyle = '#020617';
-      chartCtx.fillRect(0, 0, w, h);
-
-      if (history.length === 0) {
-        chartCtx.fillStyle = '#64748b';
-        chartCtx.font = '12px system-ui, sans-serif';
-        chartCtx.textAlign = 'center';
-        chartCtx.fillText('График появится после завершения 1-го поколения', w / 2, h / 2);
+    function renderMessages() {
+      if (state.turns.length === 0) {
+        const buttonsHtml = STARTERS.map((q) =>
+          `<button type="button" class="starter">${escapeHtml(q)}</button>`
+        ).join('');
+        els.messages.innerHTML = `
+          <div class="empty-state">
+            <h2>Один чат — две нейросети</h2>
+            <p>Выбери сверху <strong>Gemini</strong>, <strong>ChatGPT</strong> или режим <strong>«Оба сразу»</strong>, чтобы сравнить ответы. Для живых ответов добавь API-ключ в разделе «Ключи и модели».</p>
+            <div class="starters">${buttonsHtml}</div>
+          </div>
+        `;
         return;
       }
 
-      const maxVal = Math.max(...history.map((d) => d.best), 20);
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      els.messages.innerHTML = state.turns.map((turn) => {
+        const providers = ['gemini', 'openai'].filter((p) => Boolean(turn[p]));
+        const gridClass = providers.length > 1 ? 'replies-grid two-col' : 'replies-grid';
+        const cardsHtml = providers.map((p) => renderReplyCard(p, turn[p])).join('');
+        return `
+          <div class="turn">
+            <div class="user-msg">${escapeHtml(turn.user)}</div>
+            <div class="${gridClass}">${cardsHtml}</div>
+          </div>
+        `;
+      }).join('');
 
-      chartCtx.strokeStyle = '#1e293b';
-      chartCtx.lineWidth = 1;
-      for (let i = 0; i <= 3; i++) {
-        const y = padT + (plotH * i) / 3;
-        chartCtx.beginPath();
-        chartCtx.moveTo(padL, y);
-        chartCtx.lineTo(w - padR, y);
-        chartCtx.stroke();
+      els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+    }
+
+    function renderReplyCard(provider, reply) {
+      const label = provider === 'gemini' ? 'Gemini' : 'ChatGPT';
+      const metaParts = [];
+      if (reply.demo) metaParts.push('демо');
+      if (reply.model) metaParts.push(reply.model);
+      if (typeof reply.time === 'number') metaParts.push(`${reply.time.toFixed(1)} с`);
+
+      let bodyClass = 'reply-body';
+      let contentHtml = '';
+      if (reply.loading) {
+        bodyClass += ' loading';
+        contentHtml = 'Думает...';
+      } else if (reply.error) {
+        bodyClass += ' error';
+        contentHtml = escapeHtml(reply.text);
+      } else {
+        contentHtml = renderMarkdown(reply.text);
       }
 
-      const drawSeries = (key, color, width) => {
-        chartCtx.strokeStyle = color;
-        chartCtx.lineWidth = width;
-        chartCtx.beginPath();
-        history.forEach((d, idx) => {
-          const x = history.length === 1
-            ? padL + plotW / 2
-            : padL + (plotW * idx) / (history.length - 1);
-          const y = h - padB - (d[key] / maxVal) * plotH;
-          if (idx === 0) chartCtx.moveTo(x, y);
-          else chartCtx.lineTo(x, y);
-        });
-        chartCtx.stroke();
-      };
-
-      drawSeries('avg', '#38bdf8', 2);
-      drawSeries('best', '#fbbf24', 2.4);
-
-      chartCtx.fillStyle = '#94a3b8';
-      chartCtx.font = '10px system-ui, sans-serif';
-      chartCtx.textAlign = 'right';
-      chartCtx.fillText(String(Math.round(maxVal)), padL - 6, padT + 4);
-      chartCtx.fillText('0', padL - 6, h - padB + 3);
-      chartCtx.textAlign = 'left';
-      chartCtx.fillText(`Завершено поколений: ${generation - 1}`, padL, h - 7);
+      return `
+        <article class="reply-card ${provider}">
+          <div class="reply-head">
+            <span class="reply-brand"><i class="dot ${provider}"></i>${label}</span>
+            <span class="reply-meta">${escapeHtml(metaParts.join(' · '))}</span>
+          </div>
+          <div class="${bodyClass}">${contentHtml}</div>
+        </article>
+      `;
     }
 
-    function updateUI() {
-      const alive = cars.reduce((acc, c) => acc + (c.alive ? 1 : 0), 0);
-      document.getElementById('statGen').textContent = String(generation);
-      document.getElementById('statAlive').textContent = `${alive}/${POP_SIZE}`;
-      document.getElementById('statBest').textContent = String(bestEver);
-      document.getElementById('statLaps').textContent = String(maxLapsEver);
-      document.getElementById('genTimer').textContent =
-        `Таймер поколения: ${Math.min(100, Math.round((genTicks / MAX_GEN_TICKS) * 100))}%`;
+    async function fetchGeminiModels(apiKey) {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+        headers: { 'x-goog-api-key': apiKey }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Ошибка HTTP ${res.status}`);
+      }
+      const list = (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((name) => name && !/(embedding|aqa|tts|imagen|veo)/i.test(name));
+
+      list.sort((a, b) => {
+        const score = (n) => (n.includes('flash') ? 0 : n.includes('gemini') ? 1 : 2);
+        return score(a) - score(b) || a.localeCompare(b);
+      });
+      return list;
     }
 
-    function tick() {
-      if (!paused) {
-        for (let s = 0; s < simSpeed; s++) {
-          let aliveCount = 0;
-          for (let i = 0; i < cars.length; i++) {
-            if (cars[i].alive) {
-              stepCar(cars[i]);
-              if (cars[i].alive) aliveCount++;
-            }
-          }
-          genTicks += 1;
-          if (aliveCount === 0 || genTicks >= MAX_GEN_TICKS) {
-            evolve();
-            break;
-          }
+    async function fetchOpenAIModels(apiKey) {
+      const res = await fetch('https://api.openai.com/v1/models', {
+        headers: { Authorization: `Bearer ${apiKey}` }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Ошибка HTTP ${res.status}`);
+      }
+      const list = (data.data || [])
+        .map((m) => String(m.id || ''))
+        .filter((id) => /^(gpt-|o1|o3|o4|chatgpt-)/i.test(id))
+        .filter((id) => !/(whisper|tts|dall-e|embedding|moderation|realtime|audio|transcribe|image|sora|search|instruct)/i.test(id));
+
+      return list.sort((a, b) => a.localeCompare(b));
+    }
+
+    function fillDatalist(datalistEl, items) {
+      datalistEl.innerHTML = items.map((id) => `<option value="${escapeHtml(id)}"></option>`).join('');
+    }
+
+    async function handleLoadModels(provider) {
+      const isGemini = provider === 'gemini';
+      const key = (isGemini ? els.geminiKeyInput : els.openaiKeyInput).value.trim();
+      const modelInput = isGemini ? els.geminiModelInput : els.openaiModelInput;
+      const statusEl = isGemini ? els.geminiLoadStatus : els.openaiLoadStatus;
+      const datalist = isGemini ? els.geminiModelsList : els.openaiModelsList;
+      const btn = isGemini ? els.loadGeminiBtn : els.loadOpenaiBtn;
+
+      if (!key) {
+        statusEl.className = 'load-status err';
+        statusEl.textContent = 'Сначала вставь API-ключ.';
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.className = 'load-status';
+      statusEl.textContent = 'Загружаю список моделей...';
+
+      try {
+        const models = isGemini ? await fetchGeminiModels(key) : await fetchOpenAIModels(key);
+        if (!models.length) {
+          throw new Error('Подходящих текстовых моделей не найдено.');
+        }
+        fillDatalist(datalist, models);
+        if (!modelInput.value.trim() || !models.includes(modelInput.value.trim())) {
+          modelInput.value = models[0];
+        }
+        statusEl.className = 'load-status ok';
+        statusEl.textContent = `Найдено моделей: ${models.length}. Выбрана: ${modelInput.value}`;
+      } catch (err) {
+        statusEl.className = 'load-status err';
+        statusEl.textContent = `Не удалось загрузить: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function buildGeminiContents(currentText) {
+      const contents = [];
+      for (const turn of state.turns) {
+        if (turn.gemini && !turn.gemini.loading && !turn.gemini.error && !turn.gemini.demo) {
+          contents.push({ role: 'user', parts: [{ text: turn.user }] });
+          contents.push({ role: 'model', parts: [{ text: turn.gemini.text }] });
         }
       }
-
-      renderTrack();
-      const leader = getLeader();
-      if (leader) renderNetwork(leader.brain);
-      updateUI();
-      requestAnimationFrame(tick);
+      contents.push({ role: 'user', parts: [{ text: currentText }] });
+      return contents;
     }
 
-    document.querySelectorAll('#trackBtns .chip-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTrack(Number(btn.dataset.track)));
-    });
+    function buildOpenAIMessages(currentText) {
+      const messages = [];
+      const sys = state.config.systemPrompt.trim();
+      if (sys) messages.push({ role: 'system', content: sys });
 
-    document.querySelectorAll('#speedBtns .speed-btn').forEach((btn) => {
+      for (const turn of state.turns) {
+        if (turn.openai && !turn.openai.loading && !turn.openai.error && !turn.openai.demo) {
+          messages.push({ role: 'user', content: turn.user });
+          messages.push({ role: 'assistant', content: turn.openai.text });
+        }
+      }
+      messages.push({ role: 'user', content: currentText });
+      return messages;
+    }
+
+    async function callGemini(text) {
+      const key = state.config.geminiKey.trim();
+      let model = state.config.geminiModel.trim().replace(/^models\//, '');
+      if (!model) {
+        const models = await fetchGeminiModels(key);
+        if (!models.length) throw new Error('Не найдена доступная модель Gemini.');
+        model = models[0];
+        state.config.geminiModel = model;
+        saveConfig();
+        updateStatusUi();
+      }
+
+      const body = { contents: buildGeminiContents(text) };
+      const sys = state.config.systemPrompt.trim();
+      if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Ошибка Gemini HTTP ${res.status}`);
+      }
+      const candidate = data.candidates?.[0];
+      const replyText = (candidate?.content?.parts || []).map((p) => p.text || '').join('').trim();
+      if (!replyText) {
+        const reason = candidate?.finishReason ? ` (${candidate.finishReason})` : '';
+        throw new Error(`Пустой ответ от Gemini${reason}.`);
+      }
+      return { text: replyText, model };
+    }
+
+    async function callOpenAI(text) {
+      const key = state.config.openaiKey.trim();
+      let model = state.config.openaiModel.trim();
+      if (!model) {
+        const models = await fetchOpenAIModels(key);
+        if (!models.length) throw new Error('Не найдена доступная модель OpenAI.');
+        model = models[0];
+        state.config.openaiModel = model;
+        saveConfig();
+        updateStatusUi();
+      }
+
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: buildOpenAIMessages(text)
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Ошибка OpenAI HTTP ${res.status}`);
+      }
+      const replyText = data.choices?.[0]?.message?.content?.trim();
+      if (!replyText) {
+        throw new Error('Пустой ответ от OpenAI.');
+      }
+      return { text: replyText, model };
+    }
+
+    function demoAnswer(provider, prompt) {
+      const q = prompt.toLowerCase();
+      const isGemini = provider === 'gemini';
+
+      if (q.includes('нейросет') || q.includes('ии') || q.includes('ai')) {
+        return isGemini
+          ? '**Если коротко:** нейросеть — это программа, которая учится находить закономерности на примерах, а не по жёстким правилам.\n\n**3 шага:**\n1. На вход подаются числа (текст, пиксели).\n2. Слои умножают их на «веса».\n3. На ошибках веса корректируются — точность растёт.'
+          : 'Представь, что ты учишься отличать котов от собак. Тебе показывают тысячи фото и говорят, где кто. Нейросеть работает так же: она перемножает входные числа на коэффициенты (**веса**) и шаг за шагом уменьшает ошибку. В итоге модель сама предсказывает ответ для новых данных.';
+      }
+
+      if (q.includes('палиндром') || (q.includes('python') && q.includes('функц'))) {
+        const code = '```python\ndef is_palindrome(text: str) -> bool:\n    clean = "".join(ch.lower() for ch in text if ch.isalnum())\n    return clean == clean[::-1]\n\nprint(is_palindrome("А роза упала на лапу Азора"))\n```';
+        return isGemini
+          ? `Вот компактное решение с очисткой пробелов и регистра:\n${code}\nСрез \`[::-1]\` разворачивает строку за одну операцию.`
+          : `Можно убрать пробелы, знаки препинания и привести буквы к нижнему регистру, а потом сравнить строку с перевёрнутой версией:\n${code}\nЭта проверка работает и для слов, и для целых фраз.`;
+      }
+
+      if (q.includes('разниц') || (q.includes('gemini') && q.includes('chatgpt'))) {
+        return isGemini
+          ? '**Ключевое отличие:**\n- **Gemini** разрабатывает Google — плотно связан с экосистемой Google (поиск, Docs, Android).\n- **ChatGPT** разрабатывает OpenAI — популярен благодаря экосистеме инструментов и широкой базе интеграций.\n\nПодключи оба ключа сверху и проверь в режиме **«Оба сразу»**.'
+          : 'Обе модели относятся к большим языковым моделям (LLM), но созданы разными компаниями: ChatGPT — в OpenAI, Gemini — в Google. На практике у них отличаются стиль формулировок, скорость и доступные инструменты, поэтому удобно сравнивать их ответы на одну задачу.';
+      }
+
+      if (q.includes('тем') && (q.includes('проект') || q.includes('информат'))) {
+        return isGemini
+          ? '**3 идеи для защиты:**\n1. Сайт сравнения ответов **Gemini и ChatGPT** (как этот проект).\n2. Симулятор автопилота 2D-машинок на генетическом алгоритме.\n3. Мини-классификатор спама в браузере на чистом JavaScript.'
+          : 'Хорошие варианты для 9 класса:\n1. **Чат-арена моделей** — наглядно показывает API, историю диалога и работу с JSON.\n2. **Детектор спама** — учит понятию вероятности и датасета.\n3. **ИИ в лабиринте** — показывает обучение с подкреплением на сетке.';
+      }
+
+      return isGemini
+        ? `Сейчас включён **демо-режим Gemini**. На запрос «${prompt}» живая модель ответит после ввода API-ключа Google AI Studio в меню **«Ключи и модели»**.`
+        : `Сейчас активен **демо-режим ChatGPT**. Чтобы получить настоящий ответ на «${prompt}», добавь API-ключ OpenAI в разделе **«Ключи и модели»**.`;
+    }
+
+    async function requestProvider(provider, text) {
+      const started = performance.now();
+      if (!isLive(provider)) {
+        await new Promise((r) => setTimeout(r, provider === 'gemini' ? 350 : 520));
+        return {
+          text: demoAnswer(provider, text),
+          demo: true,
+          model: 'simulator',
+          time: (performance.now() - started) / 1000
+        };
+      }
+
+      try {
+        const res = provider === 'gemini' ? await callGemini(text) : await callOpenAI(text);
+        return {
+          text: res.text,
+          model: res.model,
+          demo: false,
+          time: (performance.now() - started) / 1000
+        };
+      } catch (err) {
+        return {
+          text: `Ошибка запроса: ${err.message}`,
+          error: true,
+          model: provider === 'gemini' ? state.config.geminiModel : state.config.openaiModel,
+          time: (performance.now() - started) / 1000
+        };
+      }
+    }
+
+    async function sendPrompt(overrideText) {
+      if (state.busy) return;
+      const text = (typeof overrideText === 'string' ? overrideText : els.promptInput.value).trim();
+      if (!text) return;
+
+      const targets = state.mode === 'both' ? ['gemini', 'openai'] : [state.mode];
+      const turn = { id: Date.now(), user: text };
+      targets.forEach((p) => {
+        turn[p] = { loading: true };
+      });
+
+      state.turns.push(turn);
+      state.busy = true;
+      els.sendBtn.disabled = true;
+      els.promptInput.value = '';
+      resizeInput();
+      renderMessages();
+
+      await Promise.allSettled(targets.map(async (provider) => {
+        const reply = await requestProvider(provider, text);
+        turn[provider] = reply;
+        renderMessages();
+      }));
+
+      saveTurns();
+      state.busy = false;
+      els.sendBtn.disabled = false;
+      els.promptInput.focus();
+    }
+
+    function openSettings() {
+      els.geminiKeyInput.value = state.config.geminiKey;
+      els.geminiModelInput.value = state.config.geminiModel;
+      els.openaiKeyInput.value = state.config.openaiKey;
+      els.openaiModelInput.value = state.config.openaiModel;
+      els.systemPromptInput.value = state.config.systemPrompt;
+      els.forceDemoInput.checked = state.config.forceDemo;
+      els.geminiLoadStatus.textContent = '';
+      els.openaiLoadStatus.textContent = '';
+      els.modal.classList.add('open');
+      els.modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSettings() {
+      els.modal.classList.remove('open');
+      els.modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function resizeInput() {
+      els.promptInput.style.height = 'auto';
+      els.promptInput.style.height = `${Math.min(els.promptInput.scrollHeight, 140)}px`;
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        simSpeed = Number(btn.dataset.speed);
-        document.querySelectorAll('#speedBtns .speed-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const notes = { 1: 'обычная', 2: 'быстрая', 5: 'ускорение', 10: 'максимум' };
-        document.getElementById('speedNote').textContent = notes[simSpeed] || '';
+        state.mode = btn.dataset.mode;
+        updateStatusUi();
       });
     });
 
-    const mutSlider = document.getElementById('mutSlider');
-    mutSlider.addEventListener('input', () => {
-      mutationRate = Number(mutSlider.value) / 100;
-      document.getElementById('mutVal').textContent = `${mutSlider.value}%`;
-    });
-
-    const pauseBtn = document.getElementById('pauseBtn');
-    const togglePause = () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? 'Продолжить (Пробел)' : 'Пауза (Пробел)';
-    };
-    pauseBtn.addEventListener('click', togglePause);
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+    els.sendBtn.addEventListener('click', () => sendPrompt());
+    els.promptInput.addEventListener('input', resizeInput);
+    els.promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        togglePause();
+        sendPrompt();
       }
     });
 
-    document.getElementById('nextGenBtn').addEventListener('click', evolve);
-    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    els.messages.addEventListener('click', async (e) => {
+      const starter = e.target.closest('.starter');
+      if (starter) {
+        sendPrompt(starter.textContent);
+        return;
+      }
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        const codeEl = copyBtn.closest('.code-wrap')?.querySelector('code');
+        if (!codeEl) return;
+        try {
+          await navigator.clipboard.writeText(codeEl.textContent);
+          copyBtn.textContent = 'Скопировано';
+        } catch {
+          copyBtn.textContent = 'Ошибка';
+        }
+        setTimeout(() => { copyBtn.textContent = 'Копировать'; }, 1200);
+      }
+    });
 
-    track = buildTrack(TRACK_DEFS[0]);
-    resetAll();
-    requestAnimationFrame(tick);
+    els.newChatBtn.addEventListener('click', () => {
+      if (state.busy) return;
+      state.turns = [];
+      saveTurns();
+      renderMessages();
+    });
+
+    els.settingsBtn.addEventListener('click', openSettings);
+    els.geminiBadge.addEventListener('click', openSettings);
+    els.openaiBadge.addEventListener('click', openSettings);
+    els.closeModalBtn.addEventListener('click', closeSettings);
+    els.modal.addEventListener('click', (e) => {
+      if (e.target === els.modal) closeSettings();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.modal.classList.contains('open')) closeSettings();
+    });
+
+    els.loadGeminiBtn.addEventListener('click', () => handleLoadModels('gemini'));
+    els.loadOpenaiBtn.addEventListener('click', () => handleLoadModels('openai'));
+
+    els.saveSettingsBtn.addEventListener('click', () => {
+      state.config = {
+        geminiKey: els.geminiKeyInput.value.trim(),
+        geminiModel: els.geminiModelInput.value.trim().replace(/^models\//, ''),
+        openaiKey: els.openaiKeyInput.value.trim(),
+        openaiModel: els.openaiModelInput.value.trim(),
+        systemPrompt: els.systemPromptInput.value.trim(),
+        forceDemo: els.forceDemoInput.checked
+      };
+      saveConfig();
+      updateStatusUi();
+      closeSettings();
+    });
+
+    els.clearKeysBtn.addEventListener('click', () => {
+      els.geminiKeyInput.value = '';
+      els.geminiModelInput.value = '';
+      els.openaiKeyInput.value = '';
+      els.openaiModelInput.value = '';
+      state.config.geminiKey = '';
+      state.config.geminiModel = '';
+      state.config.openaiKey = '';
+      state.config.openaiModel = '';
+      saveConfig();
+      updateStatusUi();
+    });
+
+    updateStatusUi();
+    renderMessages();
   </script>
 </body>
 </html>
