@@ -13,11 +13,9 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --gemini: #38bdf8;
-      --gemini-bg: rgba(56, 189, 248, 0.12);
+      --gemini-bg: rgba(56, 189, 248, 0.14);
       --openai: #10b981;
-      --openai-bg: rgba(16, 185, 129, 0.12);
-      --warn: #fbbf24;
-      --bad: #f43f5e;
+      --openai-bg: rgba(16, 185, 129, 0.14);
       --radius: 14px;
     }
 
@@ -31,6 +29,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at 15% 0%, #102447 0%, var(--bg) 48%);
       color: var(--text);
+      height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -38,6 +37,8 @@
     }
 
     header {
+      position: relative;
+      z-index: 10;
       flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -45,15 +46,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.96);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .brand h1 {
@@ -86,35 +80,22 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .mode-btn:hover {
-      color: var(--text);
-    }
-
-    .mode-btn.active[data-mode="gemini"] {
-      background: var(--gemini-bg);
-      color: var(--gemini);
-    }
-
-    .mode-btn.active[data-mode="openai"] {
-      background: var(--openai-bg);
-      color: var(--openai);
-    }
-
-    .mode-btn.active[data-mode="both"] {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active[data-mode="gemini"] { background: var(--gemini-bg); color: var(--gemini); }
+    .mode-btn.active[data-mode="openai"] { background: var(--openai-bg); color: var(--openai); }
+    .mode-btn.active[data-mode="both"] { background: var(--surface-2); color: var(--text); }
 
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       display: inline-block;
+      pointer-events: none;
     }
 
     .dot.gemini { background: var(--gemini); }
@@ -138,9 +119,7 @@
       white-space: nowrap;
     }
 
-    .btn:hover {
-      border-color: var(--muted);
-    }
+    .btn:hover { border-color: var(--muted); }
 
     .btn-primary {
       background: var(--gemini);
@@ -148,16 +127,25 @@
       border-color: var(--gemini);
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
+    .btn-primary:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .error-banner {
+      display: none;
+      flex: 0 0 auto;
+      padding: 8px 16px;
+      background: rgba(244, 63, 94, 0.2);
+      border-bottom: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      font-size: 0.8rem;
+      word-break: break-word;
     }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .error-banner.show { display: block; }
 
     .status-strip {
+      position: relative;
+      z-index: 5;
       flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -167,8 +155,8 @@
       padding: 7px 16px;
       font-size: 0.78rem;
       color: var(--muted);
-      background: rgba(7, 11, 20, 0.65);
-      border-bottom: 1px solid rgba(40, 53, 72, 0.6);
+      background: rgba(7, 11, 20, 0.75);
+      border-bottom: 1px solid rgba(40, 53, 72, 0.65);
     }
 
     .badges {
@@ -181,23 +169,17 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       cursor: pointer;
       font-size: 0.76rem;
+      color: var(--text);
     }
 
-    .badge.live {
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
-    }
-
-    .badge.demo {
-      border-color: rgba(251, 191, 36, 0.4);
-      color: #fde68a;
-    }
+    .badge.live { border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .badge.demo { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
 
     main {
       flex: 1 1 auto;
@@ -214,7 +196,7 @@
     }
 
     .empty-state {
-      margin: 48px auto 0;
+      margin: 44px auto 0;
       max-width: 660px;
       text-align: center;
       display: flex;
@@ -222,16 +204,8 @@
       gap: 14px;
     }
 
-    .empty-state h2 {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-    }
-
-    .empty-state p {
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.5;
-    }
+    .empty-state h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .empty-state p { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
 
     .starters {
       display: grid;
@@ -252,16 +226,9 @@
       line-height: 1.35;
     }
 
-    .starter:hover {
-      border-color: var(--gemini);
-      background: var(--surface-2);
-    }
+    .starter:hover { border-color: var(--gemini); background: var(--surface-2); }
 
-    .turn {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .turn { display: flex; flex-direction: column; gap: 10px; }
 
     .user-msg {
       align-self: flex-end;
@@ -276,15 +243,8 @@
       word-break: break-word;
     }
 
-    .replies-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .replies-grid.two-col {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .replies-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .replies-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     .reply-card {
       background: var(--surface);
@@ -297,13 +257,8 @@
       min-width: 0;
     }
 
-    .reply-card.gemini {
-      border-top: 2px solid var(--gemini);
-    }
-
-    .reply-card.openai {
-      border-top: 2px solid var(--openai);
-    }
+    .reply-card.gemini { border-top: 2px solid var(--gemini); }
+    .reply-card.openai { border-top: 2px solid var(--openai); }
 
     .reply-head {
       display: flex;
@@ -313,35 +268,11 @@
       font-size: 0.8rem;
     }
 
-    .reply-brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-    }
-
-    .reply-meta {
-      color: var(--muted);
-      font-size: 0.74rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .reply-body {
-      font-size: 0.92rem;
-      line-height: 1.58;
-      word-break: break-word;
-    }
-
-    .reply-body.error {
-      color: #fda4af;
-    }
-
-    .reply-body.loading {
-      color: var(--muted);
-      font-style: italic;
-    }
+    .reply-brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .reply-meta { color: var(--muted); font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .reply-body { font-size: 0.92rem; line-height: 1.58; word-break: break-word; }
+    .reply-body.error { color: #fda4af; }
+    .reply-body.loading { color: var(--muted); font-style: italic; }
 
     .inline-code {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -382,9 +313,7 @@
       cursor: pointer;
     }
 
-    .copy-btn:hover {
-      border-color: var(--gemini);
-    }
+    .copy-btn:hover { border-color: var(--gemini); }
 
     .code-wrap pre {
       padding: 10px 12px;
@@ -399,7 +328,7 @@
       flex: 0 0 auto;
       padding: 12px 16px 14px;
       border-top: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
     }
 
     .composer {
@@ -426,35 +355,33 @@
       outline: none;
     }
 
-    #promptInput:focus {
-      border-color: var(--gemini);
-    }
-
-    #sendBtn {
-      height: 44px;
-      padding: 0 18px;
-      border-radius: 12px;
-    }
+    #promptInput:focus { border-color: var(--gemini); }
+    #sendBtn { height: 44px; padding: 0 18px; border-radius: 12px; }
 
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(2, 6, 23, 0.78);
       display: none;
+      pointer-events: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 999;
     }
 
     .modal-backdrop.open {
       display: flex;
+      pointer-events: auto;
     }
 
     .modal {
       width: 100%;
       max-width: 560px;
-      max-height: 90dvh;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -462,18 +389,11 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-head h2 {
-      font-size: 1.15rem;
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h2 { font-size: 1.15rem; }
 
     .modal-note {
       font-size: 0.82rem;
@@ -492,29 +412,15 @@
       padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    .provider-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .provider-title { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.92rem; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
 
     .field input,
+    .field select,
     .field textarea {
       width: 100%;
       background: var(--surface);
@@ -528,52 +434,23 @@
     }
 
     .field input:focus,
-    .field textarea:focus {
-      border-color: var(--gemini);
-    }
+    .field select:focus,
+    .field textarea:focus { border-color: var(--gemini); }
 
-    .row-inline {
-      display: flex;
-      gap: 8px;
-    }
+    .row-inline { display: flex; gap: 8px; }
+    .row-inline input { flex: 1 1 auto; }
 
-    .row-inline input {
-      flex: 1 1 auto;
-    }
-
-    .load-status {
-      font-size: 0.78rem;
-      color: var(--muted);
-      min-height: 16px;
-    }
-
+    .load-status { font-size: 0.78rem; color: var(--muted); min-height: 16px; word-break: break-word; }
     .load-status.ok { color: #6ee7b7; }
     .load-status.err { color: #fda4af; }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .modal-foot {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
+    .modal-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     @media (max-width: 720px) {
       .replies-grid.two-col,
-      .starters {
-        grid-template-columns: 1fr;
-      }
-
-      .user-msg {
-        max-width: 94%;
-      }
+      .starters { grid-template-columns: 1fr; }
+      .user-msg { max-width: 94%; }
     }
   </style>
 </head>
@@ -584,15 +461,9 @@
     </div>
 
     <div class="mode-switch" role="group" aria-label="Выбор нейросети">
-      <button type="button" class="mode-btn active" data-mode="gemini">
-        <i class="dot gemini"></i>Gemini
-      </button>
-      <button type="button" class="mode-btn" data-mode="openai">
-        <i class="dot openai"></i>ChatGPT
-      </button>
-      <button type="button" class="mode-btn" data-mode="both">
-        Оба сразу
-      </button>
+      <button type="button" class="mode-btn active" data-mode="gemini"><i class="dot gemini"></i>Gemini</button>
+      <button type="button" class="mode-btn" data-mode="openai"><i class="dot openai"></i>ChatGPT</button>
+      <button type="button" class="mode-btn" data-mode="both">Оба сразу</button>
     </div>
 
     <div class="header-actions">
@@ -600,6 +471,8 @@
       <button type="button" class="btn" id="settingsBtn">Ключи и модели</button>
     </div>
   </header>
+
+  <div class="error-banner" id="errorBanner"></div>
 
   <div class="status-strip">
     <div class="badges">
@@ -628,23 +501,22 @@
       </div>
 
       <p class="modal-note">
-        Ключи хранятся только в памяти этого браузера (localStorage) и не попадают в репозиторий GitHub.
-        Запросы уходят напрямую к серверам Google или OpenAI.
+        Ключи сохраняются только в этом браузере (localStorage), а не в коде на GitHub. Запросы идут напрямую к API.
       </p>
 
       <div class="provider-box">
         <div class="provider-title"><i class="dot gemini"></i>Google Gemini</div>
         <div class="field">
           <label for="geminiKeyInput">API-ключ (Google AI Studio)</label>
-          <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="AIza...">
+          <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="Вставь ключ Google AI Studio">
         </div>
         <div class="field">
-          <label for="geminiModelInput">Модель</label>
+          <label for="geminiModelInput">Модель (выбери после загрузки или впиши вручную)</label>
           <div class="row-inline">
-            <input id="geminiModelInput" list="geminiModelsList" placeholder="Нажми «Загрузить» после ввода ключа">
+            <input id="geminiModelInput" placeholder="Нажми «Загрузить»">
             <button type="button" class="btn" id="loadGeminiBtn">Загрузить</button>
           </div>
-          <datalist id="geminiModelsList"></datalist>
+          <select id="geminiModelSelect" style="display:none;"></select>
         </div>
         <div class="load-status" id="geminiLoadStatus"></div>
       </div>
@@ -656,24 +528,24 @@
           <input id="openaiKeyInput" type="password" autocomplete="off" placeholder="sk-...">
         </div>
         <div class="field">
-          <label for="openaiModelInput">Модель</label>
+          <label for="openaiModelInput">Модель (выбери после загрузки или впиши вручную)</label>
           <div class="row-inline">
-            <input id="openaiModelInput" list="openaiModelsList" placeholder="Нажми «Загрузить» после ввода ключа">
+            <input id="openaiModelInput" placeholder="Нажми «Загрузить»">
             <button type="button" class="btn" id="loadOpenaiBtn">Загрузить</button>
           </div>
-          <datalist id="openaiModelsList"></datalist>
+          <select id="openaiModelSelect" style="display:none;"></select>
         </div>
         <div class="load-status" id="openaiLoadStatus"></div>
       </div>
 
       <div class="field">
-        <label for="systemPromptInput">Системная инструкция (общая для обеих моделей)</label>
+        <label for="systemPromptInput">Системная инструкция (общая)</label>
         <textarea id="systemPromptInput" rows="2"></textarea>
       </div>
 
       <label class="check-row">
         <input id="forceDemoInput" type="checkbox">
-        <span>Принудительно оставить демо-режим (даже если ключи введены)</span>
+        <span>Оставить демо-режим (даже если ключи введены)</span>
       </label>
 
       <div class="modal-foot">
@@ -684,606 +556,701 @@
   </div>
 
   <script>
-    const CONFIG_KEY = 'dualai_config_v1';
-    const TURNS_KEY = 'dualai_turns_v1';
-    const MAX_SAVED_TURNS = 30;
-
-    const DEFAULT_CONFIG = {
-      geminiKey: '',
-      geminiModel: '',
-      openaiKey: '',
-      openaiModel: '',
-      systemPrompt: 'Отвечай понятно и коротко на русском языке.',
-      forceDemo: false
-    };
-
-    const STARTERS = [
-      'Объясни простыми словами, как работает нейросеть',
-      'Напиши функцию на Python для проверки палиндрома',
-      'В чём разница между Gemini и ChatGPT?',
-      'Придумай 3 темы для проекта по информатике'
-    ];
-
-    const state = {
-      mode: 'gemini',
-      busy: false,
-      config: loadJson(CONFIG_KEY, DEFAULT_CONFIG),
-      turns: loadJson(TURNS_KEY, [])
-    };
-
-    const els = {
-      messages: document.getElementById('messages'),
-      chatScroll: document.getElementById('chatScroll'),
-      promptInput: document.getElementById('promptInput'),
-      sendBtn: document.getElementById('sendBtn'),
-      newChatBtn: document.getElementById('newChatBtn'),
-      settingsBtn: document.getElementById('settingsBtn'),
-      geminiBadge: document.getElementById('geminiBadge'),
-      openaiBadge: document.getElementById('openaiBadge'),
-      modeHint: document.getElementById('modeHint'),
-      modal: document.getElementById('settingsModal'),
-      closeModalBtn: document.getElementById('closeModalBtn'),
-      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-      clearKeysBtn: document.getElementById('clearKeysBtn'),
-      geminiKeyInput: document.getElementById('geminiKeyInput'),
-      geminiModelInput: document.getElementById('geminiModelInput'),
-      geminiModelsList: document.getElementById('geminiModelsList'),
-      geminiLoadStatus: document.getElementById('geminiLoadStatus'),
-      loadGeminiBtn: document.getElementById('loadGeminiBtn'),
-      openaiKeyInput: document.getElementById('openaiKeyInput'),
-      openaiModelInput: document.getElementById('openaiModelInput'),
-      openaiModelsList: document.getElementById('openaiModelsList'),
-      openaiLoadStatus: document.getElementById('openaiLoadStatus'),
-      loadOpenaiBtn: document.getElementById('loadOpenaiBtn'),
-      systemPromptInput: document.getElementById('systemPromptInput'),
-      forceDemoInput: document.getElementById('forceDemoInput')
-    };
-
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return structuredClone(fallback);
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : [];
-        return { ...fallback, ...parsed };
-      } catch {
-        return structuredClone(fallback);
-      }
-    }
-
-    function saveConfig() {
-      try {
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
-      } catch {}
-    }
-
-    function saveTurns() {
-      try {
-        const clean = state.turns.slice(-MAX_SAVED_TURNS).map((t) => {
-          const item = { id: t.id, user: t.user };
-          if (t.gemini && !t.gemini.loading) item.gemini = t.gemini;
-          if (t.openai && !t.openai.loading) item.openai = t.openai;
-          return item;
-        });
-        localStorage.setItem(TURNS_KEY, JSON.stringify(clean));
-      } catch {}
-    }
-
-    function escapeHtml(text) {
-      return text
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
-
-    function renderInline(raw) {
-      const parts = raw.split(/(`[^`]+`)/g);
-      return parts.map((part, idx) => {
-        if (idx % 2 === 1) {
-          return `<code class="inline-code">${escapeHtml(part.slice(1, -1))}</code>`;
-        }
-        return escapeHtml(part)
-          .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-          .replace(/\n/g, '<br>');
-      }).join('');
-    }
-
-    function renderMarkdown(text) {
-      const fenceRe = /```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g;
-      let html = '';
-      let lastIndex = 0;
-      let match;
-
-      while ((match = fenceRe.exec(text)) !== null) {
-        if (match.index > lastIndex) {
-          html += renderInline(text.slice(lastIndex, match.index));
-        }
-        const lang = escapeHtml(match[1] || 'code');
-        const code = escapeHtml(match[2].replace(/\n$/, ''));
-        html += `<div class="code-wrap"><div class="code-head"><span>${lang}</span><button type="button" class="copy-btn">Копировать</button></div><pre><code>${code}</code></pre></div>`;
-        lastIndex = fenceRe.lastIndex;
-      }
-
-      if (lastIndex < text.length) {
-        html += renderInline(text.slice(lastIndex));
-      }
-      return html;
-    }
-
-    function isLive(provider) {
-      if (state.config.forceDemo) return false;
-      return provider === 'gemini'
-        ? Boolean(state.config.geminiKey.trim())
-        : Boolean(state.config.openaiKey.trim());
-    }
-
-    function updateStatusUi() {
-      const gLive = isLive('gemini');
-      const oLive = isLive('openai');
-
-      els.geminiBadge.className = `badge ${gLive ? 'live' : 'demo'}`;
-      els.geminiBadge.textContent = gLive
-        ? `Gemini: Live${state.config.geminiModel ? ' · ' + state.config.geminiModel : ''}`
-        : 'Gemini: Демо';
-
-      els.openaiBadge.className = `badge ${oLive ? 'live' : 'demo'}`;
-      els.openaiBadge.textContent = oLive
-        ? `ChatGPT: Live${state.config.openaiModel ? ' · ' + state.config.openaiModel : ''}`
-        : 'ChatGPT: Демо';
-
-      if (gLive && oLive) {
-        els.modeHint.textContent = 'Обе модели подключены к API.';
-      } else if (gLive || oLive) {
-        els.modeHint.textContent = 'Одна модель через API, вторая — в демо-режиме.';
-      } else {
-        els.modeHint.textContent = 'Без ключей работает локальный демо-режим.';
-      }
-
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.mode === state.mode);
-      });
-    }
-
-    function renderMessages() {
-      if (state.turns.length === 0) {
-        const buttonsHtml = STARTERS.map((q) =>
-          `<button type="button" class="starter">${escapeHtml(q)}</button>`
-        ).join('');
-        els.messages.innerHTML = `
-          <div class="empty-state">
-            <h2>Один чат — две нейросети</h2>
-            <p>Выбери сверху <strong>Gemini</strong>, <strong>ChatGPT</strong> или режим <strong>«Оба сразу»</strong>, чтобы сравнить ответы. Для живых ответов добавь API-ключ в разделе «Ключи и модели».</p>
-            <div class="starters">${buttonsHtml}</div>
-          </div>
-        `;
-        return;
-      }
-
-      els.messages.innerHTML = state.turns.map((turn) => {
-        const providers = ['gemini', 'openai'].filter((p) => Boolean(turn[p]));
-        const gridClass = providers.length > 1 ? 'replies-grid two-col' : 'replies-grid';
-        const cardsHtml = providers.map((p) => renderReplyCard(p, turn[p])).join('');
-        return `
-          <div class="turn">
-            <div class="user-msg">${escapeHtml(turn.user)}</div>
-            <div class="${gridClass}">${cardsHtml}</div>
-          </div>
-        `;
-      }).join('');
-
-      els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
-    }
-
-    function renderReplyCard(provider, reply) {
-      const label = provider === 'gemini' ? 'Gemini' : 'ChatGPT';
-      const metaParts = [];
-      if (reply.demo) metaParts.push('демо');
-      if (reply.model) metaParts.push(reply.model);
-      if (typeof reply.time === 'number') metaParts.push(`${reply.time.toFixed(1)} с`);
-
-      let bodyClass = 'reply-body';
-      let contentHtml = '';
-      if (reply.loading) {
-        bodyClass += ' loading';
-        contentHtml = 'Думает...';
-      } else if (reply.error) {
-        bodyClass += ' error';
-        contentHtml = escapeHtml(reply.text);
-      } else {
-        contentHtml = renderMarkdown(reply.text);
-      }
-
-      return `
-        <article class="reply-card ${provider}">
-          <div class="reply-head">
-            <span class="reply-brand"><i class="dot ${provider}"></i>${label}</span>
-            <span class="reply-meta">${escapeHtml(metaParts.join(' · '))}</span>
-          </div>
-          <div class="${bodyClass}">${contentHtml}</div>
-        </article>
-      `;
-    }
-
-    async function fetchGeminiModels(apiKey) {
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-        headers: { 'x-goog-api-key': apiKey }
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error?.message || `Ошибка HTTP ${res.status}`);
-      }
-      const list = (data.models || [])
-        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-        .map((m) => String(m.name || '').replace(/^models\//, ''))
-        .filter((name) => name && !/(embedding|aqa|tts|imagen|veo)/i.test(name));
-
-      list.sort((a, b) => {
-        const score = (n) => (n.includes('flash') ? 0 : n.includes('gemini') ? 1 : 2);
-        return score(a) - score(b) || a.localeCompare(b);
-      });
-      return list;
-    }
-
-    async function fetchOpenAIModels(apiKey) {
-      const res = await fetch('https://api.openai.com/v1/models', {
-        headers: { Authorization: `Bearer ${apiKey}` }
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error?.message || `Ошибка HTTP ${res.status}`);
-      }
-      const list = (data.data || [])
-        .map((m) => String(m.id || ''))
-        .filter((id) => /^(gpt-|o1|o3|o4|chatgpt-)/i.test(id))
-        .filter((id) => !/(whisper|tts|dall-e|embedding|moderation|realtime|audio|transcribe|image|sora|search|instruct)/i.test(id));
-
-      return list.sort((a, b) => a.localeCompare(b));
-    }
-
-    function fillDatalist(datalistEl, items) {
-      datalistEl.innerHTML = items.map((id) => `<option value="${escapeHtml(id)}"></option>`).join('');
-    }
-
-    async function handleLoadModels(provider) {
-      const isGemini = provider === 'gemini';
-      const key = (isGemini ? els.geminiKeyInput : els.openaiKeyInput).value.trim();
-      const modelInput = isGemini ? els.geminiModelInput : els.openaiModelInput;
-      const statusEl = isGemini ? els.geminiLoadStatus : els.openaiLoadStatus;
-      const datalist = isGemini ? els.geminiModelsList : els.openaiModelsList;
-      const btn = isGemini ? els.loadGeminiBtn : els.loadOpenaiBtn;
-
-      if (!key) {
-        statusEl.className = 'load-status err';
-        statusEl.textContent = 'Сначала вставь API-ключ.';
-        return;
-      }
-
-      btn.disabled = true;
-      statusEl.className = 'load-status';
-      statusEl.textContent = 'Загружаю список моделей...';
-
-      try {
-        const models = isGemini ? await fetchGeminiModels(key) : await fetchOpenAIModels(key);
-        if (!models.length) {
-          throw new Error('Подходящих текстовых моделей не найдено.');
-        }
-        fillDatalist(datalist, models);
-        if (!modelInput.value.trim() || !models.includes(modelInput.value.trim())) {
-          modelInput.value = models[0];
-        }
-        statusEl.className = 'load-status ok';
-        statusEl.textContent = `Найдено моделей: ${models.length}. Выбрана: ${modelInput.value}`;
-      } catch (err) {
-        statusEl.className = 'load-status err';
-        statusEl.textContent = `Не удалось загрузить: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function buildGeminiContents(currentText) {
-      const contents = [];
-      for (const turn of state.turns) {
-        if (turn.gemini && !turn.gemini.loading && !turn.gemini.error && !turn.gemini.demo) {
-          contents.push({ role: 'user', parts: [{ text: turn.user }] });
-          contents.push({ role: 'model', parts: [{ text: turn.gemini.text }] });
-        }
-      }
-      contents.push({ role: 'user', parts: [{ text: currentText }] });
-      return contents;
-    }
-
-    function buildOpenAIMessages(currentText) {
-      const messages = [];
-      const sys = state.config.systemPrompt.trim();
-      if (sys) messages.push({ role: 'system', content: sys });
-
-      for (const turn of state.turns) {
-        if (turn.openai && !turn.openai.loading && !turn.openai.error && !turn.openai.demo) {
-          messages.push({ role: 'user', content: turn.user });
-          messages.push({ role: 'assistant', content: turn.openai.text });
-        }
-      }
-      messages.push({ role: 'user', content: currentText });
-      return messages;
-    }
-
-    async function callGemini(text) {
-      const key = state.config.geminiKey.trim();
-      let model = state.config.geminiModel.trim().replace(/^models\//, '');
-      if (!model) {
-        const models = await fetchGeminiModels(key);
-        if (!models.length) throw new Error('Не найдена доступная модель Gemini.');
-        model = models[0];
-        state.config.geminiModel = model;
-        saveConfig();
-        updateStatusUi();
-      }
-
-      const body = { contents: buildGeminiContents(text) };
-      const sys = state.config.systemPrompt.trim();
-      if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': key
-        },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error?.message || `Ошибка Gemini HTTP ${res.status}`);
-      }
-      const candidate = data.candidates?.[0];
-      const replyText = (candidate?.content?.parts || []).map((p) => p.text || '').join('').trim();
-      if (!replyText) {
-        const reason = candidate?.finishReason ? ` (${candidate.finishReason})` : '';
-        throw new Error(`Пустой ответ от Gemini${reason}.`);
-      }
-      return { text: replyText, model };
-    }
-
-    async function callOpenAI(text) {
-      const key = state.config.openaiKey.trim();
-      let model = state.config.openaiModel.trim();
-      if (!model) {
-        const models = await fetchOpenAIModels(key);
-        if (!models.length) throw new Error('Не найдена доступная модель OpenAI.');
-        model = models[0];
-        state.config.openaiModel = model;
-        saveConfig();
-        updateStatusUi();
-      }
-
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          model,
-          messages: buildOpenAIMessages(text)
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error?.message || `Ошибка OpenAI HTTP ${res.status}`);
-      }
-      const replyText = data.choices?.[0]?.message?.content?.trim();
-      if (!replyText) {
-        throw new Error('Пустой ответ от OpenAI.');
-      }
-      return { text: replyText, model };
-    }
-
-    function demoAnswer(provider, prompt) {
-      const q = prompt.toLowerCase();
-      const isGemini = provider === 'gemini';
-
-      if (q.includes('нейросет') || q.includes('ии') || q.includes('ai')) {
-        return isGemini
-          ? '**Если коротко:** нейросеть — это программа, которая учится находить закономерности на примерах, а не по жёстким правилам.\n\n**3 шага:**\n1. На вход подаются числа (текст, пиксели).\n2. Слои умножают их на «веса».\n3. На ошибках веса корректируются — точность растёт.'
-          : 'Представь, что ты учишься отличать котов от собак. Тебе показывают тысячи фото и говорят, где кто. Нейросеть работает так же: она перемножает входные числа на коэффициенты (**веса**) и шаг за шагом уменьшает ошибку. В итоге модель сама предсказывает ответ для новых данных.';
-      }
-
-      if (q.includes('палиндром') || (q.includes('python') && q.includes('функц'))) {
-        const code = '```python\ndef is_palindrome(text: str) -> bool:\n    clean = "".join(ch.lower() for ch in text if ch.isalnum())\n    return clean == clean[::-1]\n\nprint(is_palindrome("А роза упала на лапу Азора"))\n```';
-        return isGemini
-          ? `Вот компактное решение с очисткой пробелов и регистра:\n${code}\nСрез \`[::-1]\` разворачивает строку за одну операцию.`
-          : `Можно убрать пробелы, знаки препинания и привести буквы к нижнему регистру, а потом сравнить строку с перевёрнутой версией:\n${code}\nЭта проверка работает и для слов, и для целых фраз.`;
-      }
-
-      if (q.includes('разниц') || (q.includes('gemini') && q.includes('chatgpt'))) {
-        return isGemini
-          ? '**Ключевое отличие:**\n- **Gemini** разрабатывает Google — плотно связан с экосистемой Google (поиск, Docs, Android).\n- **ChatGPT** разрабатывает OpenAI — популярен благодаря экосистеме инструментов и широкой базе интеграций.\n\nПодключи оба ключа сверху и проверь в режиме **«Оба сразу»**.'
-          : 'Обе модели относятся к большим языковым моделям (LLM), но созданы разными компаниями: ChatGPT — в OpenAI, Gemini — в Google. На практике у них отличаются стиль формулировок, скорость и доступные инструменты, поэтому удобно сравнивать их ответы на одну задачу.';
-      }
-
-      if (q.includes('тем') && (q.includes('проект') || q.includes('информат'))) {
-        return isGemini
-          ? '**3 идеи для защиты:**\n1. Сайт сравнения ответов **Gemini и ChatGPT** (как этот проект).\n2. Симулятор автопилота 2D-машинок на генетическом алгоритме.\n3. Мини-классификатор спама в браузере на чистом JavaScript.'
-          : 'Хорошие варианты для 9 класса:\n1. **Чат-арена моделей** — наглядно показывает API, историю диалога и работу с JSON.\n2. **Детектор спама** — учит понятию вероятности и датасета.\n3. **ИИ в лабиринте** — показывает обучение с подкреплением на сетке.';
-      }
-
-      return isGemini
-        ? `Сейчас включён **демо-режим Gemini**. На запрос «${prompt}» живая модель ответит после ввода API-ключа Google AI Studio в меню **«Ключи и модели»**.`
-        : `Сейчас активен **демо-режим ChatGPT**. Чтобы получить настоящий ответ на «${prompt}», добавь API-ключ OpenAI в разделе **«Ключи и модели»**.`;
-    }
-
-    async function requestProvider(provider, text) {
-      const started = performance.now();
-      if (!isLive(provider)) {
-        await new Promise((r) => setTimeout(r, provider === 'gemini' ? 350 : 520));
-        return {
-          text: demoAnswer(provider, text),
-          demo: true,
-          model: 'simulator',
-          time: (performance.now() - started) / 1000
-        };
-      }
-
-      try {
-        const res = provider === 'gemini' ? await callGemini(text) : await callOpenAI(text);
-        return {
-          text: res.text,
-          model: res.model,
-          demo: false,
-          time: (performance.now() - started) / 1000
-        };
-      } catch (err) {
-        return {
-          text: `Ошибка запроса: ${err.message}`,
-          error: true,
-          model: provider === 'gemini' ? state.config.geminiModel : state.config.openaiModel,
-          time: (performance.now() - started) / 1000
-        };
-      }
-    }
-
-    async function sendPrompt(overrideText) {
-      if (state.busy) return;
-      const text = (typeof overrideText === 'string' ? overrideText : els.promptInput.value).trim();
-      if (!text) return;
-
-      const targets = state.mode === 'both' ? ['gemini', 'openai'] : [state.mode];
-      const turn = { id: Date.now(), user: text };
-      targets.forEach((p) => {
-        turn[p] = { loading: true };
-      });
-
-      state.turns.push(turn);
-      state.busy = true;
-      els.sendBtn.disabled = true;
-      els.promptInput.value = '';
-      resizeInput();
-      renderMessages();
-
-      await Promise.allSettled(targets.map(async (provider) => {
-        const reply = await requestProvider(provider, text);
-        turn[provider] = reply;
-        renderMessages();
-      }));
-
-      saveTurns();
-      state.busy = false;
-      els.sendBtn.disabled = false;
-      els.promptInput.focus();
-    }
-
-    function openSettings() {
-      els.geminiKeyInput.value = state.config.geminiKey;
-      els.geminiModelInput.value = state.config.geminiModel;
-      els.openaiKeyInput.value = state.config.openaiKey;
-      els.openaiModelInput.value = state.config.openaiModel;
-      els.systemPromptInput.value = state.config.systemPrompt;
-      els.forceDemoInput.checked = state.config.forceDemo;
-      els.geminiLoadStatus.textContent = '';
-      els.openaiLoadStatus.textContent = '';
-      els.modal.classList.add('open');
-      els.modal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeSettings() {
-      els.modal.classList.remove('open');
-      els.modal.setAttribute('aria-hidden', 'true');
-    }
-
-    function resizeInput() {
-      els.promptInput.style.height = 'auto';
-      els.promptInput.style.height = `${Math.min(els.promptInput.scrollHeight, 140)}px`;
-    }
-
-    document.querySelectorAll('.mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.mode = btn.dataset.mode;
-        updateStatusUi();
-      });
-    });
-
-    els.sendBtn.addEventListener('click', () => sendPrompt());
-    els.promptInput.addEventListener('input', resizeInput);
-    els.promptInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendPrompt();
+    window.addEventListener('error', function (ev) {
+      var banner = document.getElementById('errorBanner');
+      if (banner) {
+        banner.textContent = 'Ошибка скрипта: ' + (ev.message || 'неизвестно') + (ev.lineno ? ' (строка ' + ev.lineno + ')' : '');
+        banner.classList.add('show');
       }
     });
 
-    els.messages.addEventListener('click', async (e) => {
-      const starter = e.target.closest('.starter');
-      if (starter) {
-        sendPrompt(starter.textContent);
-        return;
-      }
-      const copyBtn = e.target.closest('.copy-btn');
-      if (copyBtn) {
-        const codeEl = copyBtn.closest('.code-wrap')?.querySelector('code');
-        if (!codeEl) return;
-        try {
-          await navigator.clipboard.writeText(codeEl.textContent);
-          copyBtn.textContent = 'Скопировано';
-        } catch {
-          copyBtn.textContent = 'Ошибка';
-        }
-        setTimeout(() => { copyBtn.textContent = 'Копировать'; }, 1200);
-      }
-    });
+    (function () {
+      var CONFIG_KEY = 'dualai_config_v1';
+      var TURNS_KEY = 'dualai_turns_v1';
+      var MAX_SAVED_TURNS = 30;
 
-    els.newChatBtn.addEventListener('click', () => {
-      if (state.busy) return;
-      state.turns = [];
-      saveTurns();
-      renderMessages();
-    });
-
-    els.settingsBtn.addEventListener('click', openSettings);
-    els.geminiBadge.addEventListener('click', openSettings);
-    els.openaiBadge.addEventListener('click', openSettings);
-    els.closeModalBtn.addEventListener('click', closeSettings);
-    els.modal.addEventListener('click', (e) => {
-      if (e.target === els.modal) closeSettings();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && els.modal.classList.contains('open')) closeSettings();
-    });
-
-    els.loadGeminiBtn.addEventListener('click', () => handleLoadModels('gemini'));
-    els.loadOpenaiBtn.addEventListener('click', () => handleLoadModels('openai'));
-
-    els.saveSettingsBtn.addEventListener('click', () => {
-      state.config = {
-        geminiKey: els.geminiKeyInput.value.trim(),
-        geminiModel: els.geminiModelInput.value.trim().replace(/^models\//, ''),
-        openaiKey: els.openaiKeyInput.value.trim(),
-        openaiModel: els.openaiModelInput.value.trim(),
-        systemPrompt: els.systemPromptInput.value.trim(),
-        forceDemo: els.forceDemoInput.checked
+      var DEFAULT_CONFIG = {
+        geminiKey: '',
+        geminiModel: '',
+        openaiKey: '',
+        openaiModel: '',
+        systemPrompt: 'Отвечай понятно и коротко на русском языке.',
+        forceDemo: false
       };
-      saveConfig();
-      updateStatusUi();
-      closeSettings();
-    });
 
-    els.clearKeysBtn.addEventListener('click', () => {
-      els.geminiKeyInput.value = '';
-      els.geminiModelInput.value = '';
-      els.openaiKeyInput.value = '';
-      els.openaiModelInput.value = '';
-      state.config.geminiKey = '';
-      state.config.geminiModel = '';
-      state.config.openaiKey = '';
-      state.config.openaiModel = '';
-      saveConfig();
-      updateStatusUi();
-    });
+      var STARTERS = [
+        'Объясни простыми словами, как работает нейросеть',
+        'Напиши функцию на Python для проверки палиндрома',
+        'В чём разница между Gemini и ChatGPT?',
+        'Придумай 3 темы для проекта по информатике'
+      ];
 
-    updateStatusUi();
-    renderMessages();
+      function cleanKey(v) {
+        return String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+      }
+
+      function sanitizeConfig(raw) {
+        var src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        return {
+          geminiKey: cleanKey(src.geminiKey),
+          geminiModel: String(src.geminiModel || '').trim().replace(/^models\//, ''),
+          openaiKey: cleanKey(src.openaiKey),
+          openaiModel: String(src.openaiModel || '').trim(),
+          systemPrompt: typeof src.systemPrompt === 'string' ? src.systemPrompt : DEFAULT_CONFIG.systemPrompt,
+          forceDemo: Boolean(src.forceDemo)
+        };
+      }
+
+      function sanitizeTurns(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(function (t) {
+          return t && typeof t === 'object' && typeof t.user === 'string';
+        }).slice(-MAX_SAVED_TURNS);
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      var state = {
+        mode: 'gemini',
+        busy: false,
+        config: sanitizeConfig(loadJson(CONFIG_KEY, DEFAULT_CONFIG)),
+        turns: sanitizeTurns(loadJson(TURNS_KEY, []))
+      };
+
+      var els = {
+        messages: document.getElementById('messages'),
+        chatScroll: document.getElementById('chatScroll'),
+        promptInput: document.getElementById('promptInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        newChatBtn: document.getElementById('newChatBtn'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        geminiBadge: document.getElementById('geminiBadge'),
+        openaiBadge: document.getElementById('openaiBadge'),
+        modeHint: document.getElementById('modeHint'),
+        modal: document.getElementById('settingsModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        clearKeysBtn: document.getElementById('clearKeysBtn'),
+        geminiKeyInput: document.getElementById('geminiKeyInput'),
+        geminiModelInput: document.getElementById('geminiModelInput'),
+        geminiModelSelect: document.getElementById('geminiModelSelect'),
+        geminiLoadStatus: document.getElementById('geminiLoadStatus'),
+        loadGeminiBtn: document.getElementById('loadGeminiBtn'),
+        openaiKeyInput: document.getElementById('openaiKeyInput'),
+        openaiModelInput: document.getElementById('openaiModelInput'),
+        openaiModelSelect: document.getElementById('openaiModelSelect'),
+        openaiLoadStatus: document.getElementById('openaiLoadStatus'),
+        loadOpenaiBtn: document.getElementById('loadOpenaiBtn'),
+        systemPromptInput: document.getElementById('systemPromptInput'),
+        forceDemoInput: document.getElementById('forceDemoInput')
+      };
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+        } catch (e) {}
+      }
+
+      function saveTurns() {
+        try {
+          var clean = state.turns.slice(-MAX_SAVED_TURNS).map(function (t) {
+            var item = { id: t.id, user: t.user };
+            if (t.gemini && !t.gemini.loading) item.gemini = t.gemini;
+            if (t.openai && !t.openai.loading) item.openai = t.openai;
+            return item;
+          });
+          localStorage.setItem(TURNS_KEY, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      function escapeHtml(text) {
+        return String(text == null ? '' : text)
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"')
+          .replace(/'/g, ''');
+      }
+
+      function renderInline(raw) {
+        var parts = String(raw || '').split(/(`[^`]+`)/g);
+        return parts.map(function (part, idx) {
+          if (idx % 2 === 1) {
+            return '<code class="inline-code">' + escapeHtml(part.slice(1, -1)) + '</code>';
+          }
+          return escapeHtml(part)
+            .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+        }).join('');
+      }
+
+      function renderMarkdown(text) {
+        var src = String(text == null ? '' : text);
+        var fenceRe = /```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g;
+        var html = '';
+        var lastIndex = 0;
+        var match;
+
+        while ((match = fenceRe.exec(src)) !== null) {
+          if (match.index > lastIndex) {
+            html += renderInline(src.slice(lastIndex, match.index));
+          }
+          var lang = escapeHtml(match[1] || 'code');
+          var code = escapeHtml(match[2].replace(/\n$/, ''));
+          html += '<div class="code-wrap"><div class="code-head"><span>' + lang + '</span><button type="button" class="copy-btn">Копировать</button></div><pre><code>' + code + '</code></pre></div>';
+          lastIndex = fenceRe.lastIndex;
+        }
+
+        if (lastIndex < src.length) {
+          html += renderInline(src.slice(lastIndex));
+        }
+        return html;
+      }
+
+      function isLive(provider) {
+        if (state.config.forceDemo) return false;
+        return provider === 'gemini'
+          ? Boolean(cleanKey(state.config.geminiKey))
+          : Boolean(cleanKey(state.config.openaiKey));
+      }
+
+      function updateStatusUi() {
+        var gLive = isLive('gemini');
+        var oLive = isLive('openai');
+
+        els.geminiBadge.className = 'badge ' + (gLive ? 'live' : 'demo');
+        els.geminiBadge.textContent = gLive
+          ? 'Gemini: Live' + (state.config.geminiModel ? ' · ' + state.config.geminiModel : '')
+          : 'Gemini: Демо';
+
+        els.openaiBadge.className = 'badge ' + (oLive ? 'live' : 'demo');
+        els.openaiBadge.textContent = oLive
+          ? 'ChatGPT: Live' + (state.config.openaiModel ? ' · ' + state.config.openaiModel : '')
+          : 'ChatGPT: Демо';
+
+        if (gLive && oLive) {
+          els.modeHint.textContent = 'Обе модели подключены к API.';
+        } else if (gLive || oLive) {
+          els.modeHint.textContent = 'Одна модель через API, вторая — в демо-режиме.';
+        } else {
+          els.modeHint.textContent = 'Без ключей работает локальный демо-режим.';
+        }
+
+        var modeBtns = document.querySelectorAll('.mode-btn');
+        for (var i = 0; i < modeBtns.length; i++) {
+          var btn = modeBtns[i];
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === state.mode);
+        }
+      }
+
+      function renderReplyCard(provider, reply) {
+        var label = provider === 'gemini' ? 'Gemini' : 'ChatGPT';
+        var metaParts = [];
+        if (reply.demo) metaParts.push('демо');
+        if (reply.model) metaParts.push(reply.model);
+        if (typeof reply.time === 'number') metaParts.push(reply.time.toFixed(1) + ' с');
+
+        var bodyClass = 'reply-body';
+        var contentHtml = '';
+        if (reply.loading) {
+          bodyClass += ' loading';
+          contentHtml = 'Думает...';
+        } else if (reply.error) {
+          bodyClass += ' error';
+          contentHtml = escapeHtml(reply.text);
+        } else {
+          contentHtml = renderMarkdown(reply.text);
+        }
+
+        return '<article class="reply-card ' + provider + '">' +
+          '<div class="reply-head">' +
+            '<span class="reply-brand"><i class="dot ' + provider + '"></i>' + label + '</span>' +
+            '<span class="reply-meta">' + escapeHtml(metaParts.join(' · ')) + '</span>' +
+          '</div>' +
+          '<div class="' + bodyClass + '">' + contentHtml + '</div>' +
+        '</article>';
+      }
+
+      function renderMessages() {
+        if (state.turns.length === 0) {
+          var buttonsHtml = STARTERS.map(function (q) {
+            return '<button type="button" class="starter">' + escapeHtml(q) + '</button>';
+          }).join('');
+          els.messages.innerHTML =
+            '<div class="empty-state">' +
+              '<h2>Один чат — две нейросети</h2>' +
+              '<p>Выбери сверху <strong>Gemini</strong>, <strong>ChatGPT</strong> или режим <strong>«Оба сразу»</strong>. Для живых ответов добавь API-ключ в разделе «Ключи и модели».</p>' +
+              '<div class="starters">' + buttonsHtml + '</div>' +
+            '</div>';
+          return;
+        }
+
+        els.messages.innerHTML = state.turns.map(function (turn) {
+          var providers = [];
+          if (turn.gemini) providers.push('gemini');
+          if (turn.openai) providers.push('openai');
+          var gridClass = providers.length > 1 ? 'replies-grid two-col' : 'replies-grid';
+          var cardsHtml = providers.map(function (p) { return renderReplyCard(p, turn[p]); }).join('');
+          return '<div class="turn">' +
+            '<div class="user-msg">' + escapeHtml(turn.user) + '</div>' +
+            '<div class="' + gridClass + '">' + cardsHtml + '</div>' +
+          '</div>';
+        }).join('');
+
+        els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+      }
+
+      async function fetchGeminiModels(apiKey) {
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
+        var res = await fetch(url);
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        var rawModels = Array.isArray(data.models) ? data.models : [];
+        var list = rawModels
+          .filter(function (m) {
+            return Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') !== -1;
+          })
+          .map(function (m) { return String(m.name || '').replace(/^models\//, ''); })
+          .filter(function (name) { return name && !/(embedding|aqa|tts|imagen|veo)/i.test(name); });
+
+        list.sort(function (a, b) {
+          function score(n) { return n.indexOf('flash') !== -1 ? 0 : (n.indexOf('gemini') !== -1 ? 1 : 2); }
+          return score(a) - score(b) || a.localeCompare(b);
+        });
+        return list;
+      }
+
+      async function fetchOpenAIModels(apiKey) {
+        var res = await fetch('https://api.openai.com/v1/models', {
+          headers: { Authorization: 'Bearer ' + apiKey }
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        var raw = Array.isArray(data.data) ? data.data : [];
+        var list = raw
+          .map(function (m) { return String((m && m.id) || ''); })
+          .filter(function (id) { return /^(gpt-|o1|o3|o4|chatgpt-)/i.test(id); })
+          .filter(function (id) { return !/(whisper|tts|dall-e|embedding|moderation|realtime|audio|transcribe|image|sora|search|instruct)/i.test(id); });
+        return list.sort(function (a, b) { return a.localeCompare(b); });
+      }
+
+      function fillSelect(selectEl, models, selectedValue) {
+        selectEl.innerHTML = models.map(function (id) {
+          var safe = escapeHtml(id);
+          return '<option value="' + safe + '">' + safe + '</option>';
+        }).join('');
+        selectEl.value = selectedValue;
+        selectEl.style.display = models.length ? 'block' : 'none';
+      }
+
+      async function handleLoadModels(provider) {
+        var isGemini = provider === 'gemini';
+        var key = cleanKey((isGemini ? els.geminiKeyInput : els.openaiKeyInput).value);
+        var modelInput = isGemini ? els.geminiModelInput : els.openaiModelInput;
+        var selectEl = isGemini ? els.geminiModelSelect : els.openaiModelSelect;
+        var statusEl = isGemini ? els.geminiLoadStatus : els.openaiLoadStatus;
+        var btn = isGemini ? els.loadGeminiBtn : els.loadOpenaiBtn;
+
+        if (!key) {
+          statusEl.className = 'load-status err';
+          statusEl.textContent = 'Сначала вставь API-ключ.';
+          return;
+        }
+
+        btn.disabled = true;
+        statusEl.className = 'load-status';
+        statusEl.textContent = 'Загружаю список моделей...';
+
+        try {
+          var models = isGemini ? await fetchGeminiModels(key) : await fetchOpenAIModels(key);
+          if (!models.length) {
+            throw new Error('Подходящих текстовых моделей не найдено.');
+          }
+          var current = modelInput.value.trim().replace(/^models\//, '');
+          var chosen = (current && models.indexOf(current) !== -1) ? current : models[0];
+          modelInput.value = chosen;
+          fillSelect(selectEl, models, chosen);
+          statusEl.className = 'load-status ok';
+          statusEl.textContent = 'Найдено моделей: ' + models.length + '. Выбрана: ' + chosen;
+        } catch (err) {
+          statusEl.className = 'load-status err';
+          statusEl.textContent = 'Не удалось загрузить: ' + (err && err.message ? err.message : String(err));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function buildGeminiContents(currentText) {
+        var contents = [];
+        for (var i = 0; i < state.turns.length; i++) {
+          var turn = state.turns[i];
+          if (turn.gemini && !turn.gemini.loading && !turn.gemini.error && !turn.gemini.demo && turn.gemini.text) {
+            contents.push({ role: 'user', parts: [{ text: turn.user }] });
+            contents.push({ role: 'model', parts: [{ text: turn.gemini.text }] });
+          }
+        }
+        contents.push({ role: 'user', parts: [{ text: currentText }] });
+        return contents;
+      }
+
+      function buildOpenAIMessages(currentText) {
+        var messages = [];
+        var sys = String(state.config.systemPrompt || '').trim();
+        if (sys) messages.push({ role: 'system', content: sys });
+
+        for (var i = 0; i < state.turns.length; i++) {
+          var turn = state.turns[i];
+          if (turn.openai && !turn.openai.loading && !turn.openai.error && !turn.openai.demo && turn.openai.text) {
+            messages.push({ role: 'user', content: turn.user });
+            messages.push({ role: 'assistant', content: turn.openai.text });
+          }
+        }
+        messages.push({ role: 'user', content: currentText });
+        return messages;
+      }
+
+      async function callGemini(text) {
+        var key = cleanKey(state.config.geminiKey);
+        var model = String(state.config.geminiModel || '').trim().replace(/^models\//, '');
+        if (!model) {
+          var models = await fetchGeminiModels(key);
+          if (!models.length) throw new Error('Не найдена доступная модель Gemini.');
+          model = models[0];
+          state.config.geminiModel = model;
+          saveConfig();
+          updateStatusUi();
+        }
+
+        var body = { contents: buildGeminiContents(text) };
+        var sys = String(state.config.systemPrompt || '').trim();
+        if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+          encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        var candidate = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+        var parts = (candidate && candidate.content && Array.isArray(candidate.content.parts))
+          ? candidate.content.parts
+          : [];
+        var replyText = parts.map(function (p) { return (p && p.text) ? p.text : ''; }).join('').trim();
+        if (!replyText) {
+          var reason = (candidate && candidate.finishReason) ? (' (' + candidate.finishReason + ')') : '';
+          throw new Error('Пустой ответ от Gemini' + reason + '.');
+        }
+        return { text: replyText, model: model };
+      }
+
+      async function callOpenAI(text) {
+        var key = cleanKey(state.config.openaiKey);
+        var model = String(state.config.openaiModel || '').trim();
+        if (!model) {
+          var models = await fetchOpenAIModels(key);
+          if (!models.length) throw new Error('Не найдена доступная модель OpenAI.');
+          model = models[0];
+          state.config.openaiModel = model;
+          saveConfig();
+          updateStatusUi();
+        }
+
+        var res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + key
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: buildOpenAIMessages(text)
+          })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        var choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
+        var replyText = (choice && choice.message && typeof choice.message.content === 'string')
+          ? choice.message.content.trim()
+          : '';
+        if (!replyText) throw new Error('Пустой ответ от OpenAI.');
+        return { text: replyText, model: model };
+      }
+
+      function demoAnswer(provider, prompt) {
+        var q = String(prompt || '').toLowerCase();
+        var isGemini = provider === 'gemini';
+
+        if (q.indexOf('нейросет') !== -1 || q.indexOf('ии') !== -1 || q.indexOf('ai') !== -1) {
+          return isGemini
+            ? '**Если коротко:** нейросеть — программа, которая учится находить закономерности на примерах, а не по жёстким правилам.\n\n1. На вход идут числа (текст, пиксели).\n2. Слои умножают их на **веса**.\n3. На ошибках веса корректируются.'
+            : 'Нейросеть перемножает входные числа на коэффициенты (**веса**) и шаг за шагом уменьшает ошибку на примерах. В итоге модель сама предсказывает ответ для новых данных.';
+        }
+
+        if (q.indexOf('палиндром') !== -1 || (q.indexOf('python') !== -1 && q.indexOf('функц') !== -1)) {
+          var code = '```python\ndef is_palindrome(text):\n    clean = "".join(ch.lower() for ch in text if ch.isalnum())\n    return clean == clean[::-1]\n\nprint(is_palindrome("А роза упала на лапу Азора"))\n```';
+          return isGemini
+            ? 'Компактное решение с очисткой пробелов и регистра:\n' + code
+            : 'Убираем пробелы и знаки, переводим в нижний регистр и сравниваем строку с перевёрнутой:\n' + code;
+        }
+
+        if (q.indexOf('разниц') !== -1 || (q.indexOf('gemini') !== -1 && q.indexOf('chatgpt') !== -1)) {
+          return isGemini
+            ? '**Gemini** делает Google, **ChatGPT** — OpenAI. Добавь оба ключа в «Ключи и модели» и сравни в режиме **«Оба сразу»**.'
+            : 'Обе модели — большие языковые модели (LLM), но с разной архитектурой и стилем ответов. Удобно запускать их рядом в режиме сравнения.';
+        }
+
+        if (q.indexOf('тем') !== -1 && (q.indexOf('проект') !== -1 || q.indexOf('информат') !== -1)) {
+          return isGemini
+            ? '**3 идеи:**\n1. Чат сравнения **Gemini и ChatGPT**.\n2. Автопилот 2D-машинок на генетическом алгоритме.\n3. Классификатор спама в браузере.'
+            : 'Хорошие темы:\n1. **Чат-арена моделей** (API, JSON, сравнение).\n2. **Детектор спама** (вероятности и датасет).\n3. **ИИ в лабиринте** (Q-learning).';
+        }
+
+        return isGemini
+          ? 'Сейчас включён **демо-режим Gemini**. На вопрос «' + prompt + '» живая модель ответит после ввода ключа в **«Ключи и модели»**.'
+          : 'Сейчас включён **демо-режим ChatGPT**. Для живого ответа на «' + prompt + '» добавь API-ключ OpenAI в **«Ключи и модели»**.';
+      }
+
+      async function requestProvider(provider, text) {
+        var started = (window.performance && performance.now) ? performance.now() : Date.now();
+        function elapsed() {
+          var now = (window.performance && performance.now) ? performance.now() : Date.now();
+          return (now - started) / 1000;
+        }
+
+        if (!isLive(provider)) {
+          await new Promise(function (resolve) { setTimeout(resolve, provider === 'gemini' ? 320 : 480); });
+          return { text: demoAnswer(provider, text), demo: true, model: 'simulator', time: elapsed() };
+        }
+
+        try {
+          var res = provider === 'gemini' ? await callGemini(text) : await callOpenAI(text);
+          return { text: res.text, model: res.model, demo: false, time: elapsed() };
+        } catch (err) {
+          return {
+            text: 'Ошибка запроса: ' + (err && err.message ? err.message : String(err)),
+            error: true,
+            model: provider === 'gemini' ? state.config.geminiModel : state.config.openaiModel,
+            time: elapsed()
+          };
+        }
+      }
+
+      async function sendPrompt(overrideText) {
+        if (state.busy) return;
+        var text = String(typeof overrideText === 'string' ? overrideText : els.promptInput.value).trim();
+        if (!text) return;
+
+        var targets = state.mode === 'both' ? ['gemini', 'openai'] : [state.mode];
+        var turn = { id: Date.now(), user: text };
+        for (var i = 0; i < targets.length; i++) {
+          turn[targets[i]] = { loading: true };
+        }
+
+        state.turns.push(turn);
+        state.busy = true;
+        els.sendBtn.disabled = true;
+        els.promptInput.value = '';
+        resizeInput();
+        renderMessages();
+
+        try {
+          await Promise.all(targets.map(async function (provider) {
+            try {
+              turn[provider] = await requestProvider(provider, text);
+            } catch (err) {
+              turn[provider] = {
+                text: 'Ошибка запроса: ' + (err && err.message ? err.message : String(err)),
+                error: true,
+                model: '',
+                time: 0
+              };
+            }
+            renderMessages();
+          }));
+          saveTurns();
+        } finally {
+          state.busy = false;
+          els.sendBtn.disabled = false;
+          els.promptInput.focus();
+        }
+      }
+
+      function copyText(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(str);
+        }
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = str;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) resolve();
+            else reject(new Error('copy failed'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function openSettings() {
+        els.geminiKeyInput.value = state.config.geminiKey;
+        els.geminiModelInput.value = state.config.geminiModel;
+        els.openaiKeyInput.value = state.config.openaiKey;
+        els.openaiModelInput.value = state.config.openaiModel;
+        els.systemPromptInput.value = state.config.systemPrompt;
+        els.forceDemoInput.checked = state.config.forceDemo;
+        els.geminiLoadStatus.textContent = '';
+        els.openaiLoadStatus.textContent = '';
+        els.modal.classList.add('open');
+        els.modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSettings() {
+        els.modal.classList.remove('open');
+        els.modal.setAttribute('aria-hidden', 'true');
+      }
+
+      function resizeInput() {
+        els.promptInput.style.height = 'auto';
+        els.promptInput.style.height = Math.min(els.promptInput.scrollHeight, 140) + 'px';
+      }
+
+      var modeBtns = document.querySelectorAll('.mode-btn');
+      for (var i = 0; i < modeBtns.length; i++) {
+        modeBtns[i].addEventListener('click', function () {
+          state.mode = this.getAttribute('data-mode');
+          updateStatusUi();
+        });
+      }
+
+      els.sendBtn.addEventListener('click', function () { sendPrompt(); });
+      els.promptInput.addEventListener('input', resizeInput);
+      els.promptInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendPrompt();
+        }
+      });
+
+      els.messages.addEventListener('click', function (e) {
+        var starter = e.target.closest ? e.target.closest('.starter') : null;
+        if (starter) {
+          sendPrompt(starter.textContent);
+          return;
+        }
+        var copyBtn = e.target.closest ? e.target.closest('.copy-btn') : null;
+        if (copyBtn) {
+          var wrap = copyBtn.closest('.code-wrap');
+          var codeEl = wrap ? wrap.querySelector('code') : null;
+          if (!codeEl) return;
+          copyText(codeEl.textContent).then(function () {
+            copyBtn.textContent = 'Скопировано';
+          }, function () {
+            copyBtn.textContent = 'Ошибка';
+          });
+          setTimeout(function () { copyBtn.textContent = 'Копировать'; }, 1200);
+        }
+      });
+
+      els.newChatBtn.addEventListener('click', function () {
+        if (state.busy) return;
+        state.turns = [];
+        saveTurns();
+        renderMessages();
+      });
+
+      els.settingsBtn.addEventListener('click', openSettings);
+      els.geminiBadge.addEventListener('click', openSettings);
+      els.openaiBadge.addEventListener('click', openSettings);
+      els.closeModalBtn.addEventListener('click', closeSettings);
+
+      els.modal.addEventListener('click', function (e) {
+        if (e.target === els.modal) closeSettings();
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && els.modal.classList.contains('open')) closeSettings();
+      });
+
+      els.geminiModelSelect.addEventListener('change', function () {
+        els.geminiModelInput.value = els.geminiModelSelect.value;
+      });
+      els.openaiModelSelect.addEventListener('change', function () {
+        els.openaiModelInput.value = els.openaiModelSelect.value;
+      });
+
+      els.loadGeminiBtn.addEventListener('click', function () { handleLoadModels('gemini'); });
+      els.loadOpenaiBtn.addEventListener('click', function () { handleLoadModels('openai'); });
+
+      els.saveSettingsBtn.addEventListener('click', function () {
+        state.config = sanitizeConfig({
+          geminiKey: els.geminiKeyInput.value,
+          geminiModel: els.geminiModelInput.value,
+          openaiKey: els.openaiKeyInput.value,
+          openaiModel: els.openaiModelInput.value,
+          systemPrompt: els.systemPromptInput.value,
+          forceDemo: els.forceDemoInput.checked
+        });
+        saveConfig();
+        updateStatusUi();
+        closeSettings();
+      });
+
+      els.clearKeysBtn.addEventListener('click', function () {
+        els.geminiKeyInput.value = '';
+        els.geminiModelInput.value = '';
+        els.geminiModelSelect.style.display = 'none';
+        els.openaiKeyInput.value = '';
+        els.openaiModelInput.value = '';
+        els.openaiModelSelect.style.display = 'none';
+        state.config.geminiKey = '';
+        state.config.geminiModel = '';
+        state.config.openaiKey = '';
+        state.config.openaiModel = '';
+        saveConfig();
+        updateStatusUi();
+      });
+
+      try {
+        updateStatusUi();
+        renderMessages();
+      } catch (err) {
+        var banner = document.getElementById('errorBanner');
+        if (banner) {
+          banner.textContent = 'Ошибка запуска: ' + (err && err.message ? err.message : String(err));
+          banner.classList.add('show');
+        }
+      }
+    })();
   </script>
 </body>
 </html>
